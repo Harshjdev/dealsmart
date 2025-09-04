@@ -1,0 +1,160 @@
+/* --- GLOBAL --- */
+.plans-container {
+    margin: auto;
+    padding: 2rem;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    color: #222;
+}
+
+.title {
+    text-align: center;
+    font-size: 2.4rem;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(90deg, #007bff, #00d4ff);
+    -webkit-text-fill-color: white;
+}
+
+.intro,
+.subtitle {
+    text-align: center;
+    margin-bottom: 2rem;
+    color: #555;
+    font-size: 1.1rem;
+}
+
+/* --- PLAN CARDS --- */
+.plan {
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.plan:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+}
+
+.plan.gold {
+    border-top: 6px solid #f8b400;
+    background: linear-gradient(135deg, #fff8e1, #fffbea);
+}
+
+.plan.platinum {
+    border-top: 6px solid #00bcd4;
+    background: linear-gradient(135deg, #f0fcff, #f8feff);
+}
+
+.plan h3 {
+    margin-bottom: 0.8rem;
+    font-size: 1.6rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #111;
+}
+
+.plan .price {
+    font-weight: bold;
+    font-size: 1.2rem;
+    color: #007bff;
+    margin-bottom: 1rem;
+}
+
+.plan .description {
+    margin-bottom: 1rem;
+    color: #444;
+}
+
+.plan ul {
+    margin-left: 1rem;
+    line-height: 1.8;
+    color: #333;
+}
+
+.plan ul li {
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1rem;
+}
+
+/* --- PERKS & WHY --- */
+.perks,
+.why {
+    margin-top: 2rem;
+    padding: 2rem;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.perks h3,
+.why h3 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.perks ul li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 0.6rem;
+}
+
+/* --- BUTTON --- */
+.join-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 1.5rem auto 0;
+    padding: 0.9rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background: linear-gradient(90deg, #007bff, #00d4ff);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 14px rgba(0, 123, 255, 0.3);
+}
+
+.join-btn:hover {
+    background: linear-gradient(90deg, #0056b3, #0093c9);
+    box-shadow: 0 8px 18px rgba(0, 123, 255, 0.45);
+    transform: translateY(-3px);
+}
+
+/* --- RESPONSIVE --- */
+@media (max-width: 768px) {
+    .plans-container {
+        padding: 1rem;
+    }
+
+    .title {
+        font-size: 2rem;
+    }
+
+    .plan {
+        padding: 1.5rem;
+    }
+
+    .plan h3 {
+        font-size: 1.4rem;
+    }
+
+    .join-btn {
+        width: 100%;
+    }
+}

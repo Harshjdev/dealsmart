@@ -1,0 +1,103 @@
+/* Navbar layout */
+.navbar {
+    background: #022a57;
+    border-bottom: 2px solid #f0c14b;
+    font-family: Segoe UI, Tahoma, sans-serif;
+    font-size: 13px;
+}
+
+.nav-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0px 30px;
+    align-items: center;
+    height: 50px;
+}
+
+.nav-item {
+    position: relative;
+    cursor: pointer;
+}
+
+.nav-items {
+    color: white;
+    position: relative;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+
+.nav-link {
+    display: flex;
+    color: white;
+    padding: 8px 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+
+.no-data {
+    color: #888;
+    font-size: 13px;
+    padding: 5px 0;
+    font-style: italic;
+}
+
+/* Mega Menu styling */
+.mega-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #fff;
+    display: block;
+    gap: 20px;
+    padding: 20px 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    z-index: 999;
+    min-width: 800px;
+    border-radius: 10px;
+}
+
+.mega-column {
+    min-width: 150px;
+}
+
+.mega-column h4 {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    border-bottom: 2px solid #e0b100;
+    /* gold underline like your screenshot */
+    padding-bottom: 4px;
+}
+
+.mega-column ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mega-column ul li {
+    margin: 6px 0;
+}
+
+.mega-column ul li a {
+    text-decoration: none;
+    color: #333;
+    font-size: 13px;
+}
+
+.mega-column ul li a:hover {
+    color: #e0b100;
+    /* highlight on hover */
+}
+
+@media (max-width: 767px) {
+    .navbar {
+        display: none;
+
+    }
+}

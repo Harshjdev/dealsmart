@@ -1,0 +1,128 @@
+.about-us-page {
+  padding: 40px 0px;
+  margin: 0 auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #222;
+  line-height: 1.6;
+}
+
+/* Hero Banner */
+.contact-main-img {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  padding: 0px 20px;
+  margin-bottom: 40px;
+
+}
+
+.pdt {
+  padding: 0px 20px;
+}
+
+.contact-main-img img {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  transition: transform 0.5s ease;
+}
+
+
+/* Headings */
+.about-us-page h1 {
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #111;
+  text-align: center;
+}
+
+.about-us-page h2 {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 30px 0 15px;
+  color: #2c3e50;
+  position: relative;
+}
+
+.about-us-page h2::after {
+  content: "";
+  position: absolute;
+  width: 60px;
+  height: 3px;
+  background: #3498db;
+  left: 0;
+  bottom: -8px;
+  border-radius: 2px;
+}
+
+.about-us-page h3 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-top: 35px;
+  text-align: center;
+  color: #3498db;
+}
+
+/* Paragraphs */
+.about-us-page p {
+  font-size: 16px;
+  margin: 12px 0;
+  color: #444;
+}
+
+/* Values Section */
+.our-values {
+  background: #f8fafc;
+  padding: 20px 25px;
+  border-radius: 12px;
+  margin-top: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.our-values:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+.our-values ul {
+  padding-left: 20px;
+  margin: 0;
+}
+
+.our-values ul li {
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: #333;
+  list-style: none;
+  display: flex;
+  align-items: center;
+}
+
+.our-values ul li::before {
+  content: "✔";
+  margin-right: 10px;
+  color: #3498db;
+  font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .about-us-page {
+    padding: 20px 15px;
+  }
+
+  .about-us-page h1 {
+    font-size: 32px;
+  }
+
+  .about-us-page h2 {
+    font-size: 24px;
+  }
+
+  .about-us-page p {
+    font-size: 15px;
+  }
+}

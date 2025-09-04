@@ -1,0 +1,220 @@
+.nav-items {
+    display: flex;
+}
+
+.bestsellertxt {
+    display: flex;
+    justify-content: center;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 20px;
+}
+
+.brands-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    padding: 10px 100px;
+}
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 20px;
+}
+
+.image-item img {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    border-radius: 8px;
+    transition: transform 0.3s;
+}
+
+.catdesc {
+    font-weight: bold;
+    font-size: 24px;
+    color: #000;
+    padding: 0px 80px;
+}
+
+.main-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+    padding: 25px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+
+.brand-section {
+    border: 1px solid #ebebeb;
+    /* Lighter, more modern border */
+    border-radius: 16px;
+    /* Slightly larger radius */
+    padding: 20px;
+    background-color: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+    /* Softer, more diffuse shadow */
+    display: flex;
+    flex-direction: column;
+    /* Ensure content stacks */
+    justify-content: space-between;
+    /* Pushes footer to bottom */
+}
+
+.brand-section-title {
+    /* Renamed from catdesc for clarity and semantic hierarchy */
+    font-size: 1.6em;
+    /* Larger, more prominent title */
+    font-weight: 700;
+    margin-bottom: 25px;
+    /* More space below title */
+    color: #1a1a1a;
+    text-align: center;
+    letter-spacing: -0.5px;
+    /* Tighter letter spacing for headers */
+}
+
+/* Styles for the product grid within each brand section */
+.brand-products-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    /* Always 2 columns within the section for consistency */
+    gap: 15px;
+    /* Increased space between product cards */
+    margin-bottom: 20px;
+    /* Space before "View All" button */
+}
+
+.no-products-message {
+    text-align: center;
+    color: #666;
+    padding: 20px;
+    font-style: italic;
+    grid-column: 1 / -1;
+}
+
+.brand-section-footer {
+    margin-top: auto;
+    border-top: 1px solid #f0f0f0;
+    text-align: center;
+}
+
+.view-all-button {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out, transform 0.1s ease-in-out;
+    box-shadow: 0 2px 6px rgba(0, 123, 255, 0.2);
+}
+
+.view-all-button:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+.bottom-navbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #fff;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 30px 0;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #333;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+.nav-item img {
+    width: 24px;
+    height: 24px;
+    margin-bottom: 4px;
+}
+
+.nav-item.trips span {
+    font-weight:900;
+    font-size:20px;
+    letter-spacing: 1px;
+}
+
+.header-wishlist {
+    position: relative;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.wishlisticon {
+    font-size: 22px;
+}
+
+.wishlisticon:hover {
+    transform: scale(1.1);
+}
+
+.wishlist-badge {
+    position: absolute;
+    top: -12px;
+    right: -8px;
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border-radius: 50%;
+    padding: 3px 7px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    animation: pop 0.3s ease;
+}
+
+.bottom-navbar {
+    display: none;
+}
+
+.botnav-icon {
+    font-size: 22px;
+}
+
+.botnav-icon :hover {
+    color: #007bff;
+}
+
+
+@media (max-width: 767px) {
+    .main-container {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .catdesc {
+        font-size: 20px;
+        padding: 0px 70px;
+    }
+
+    .bottom-navbar {
+        display: flex;
+    }
+}

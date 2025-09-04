@@ -1,0 +1,180 @@
+.price-slider-container {
+    position: relative;
+    width: 100%;
+    padding: 20px 0;
+}
+
+/* Range Slider Thumbs */
+.thumb {
+    pointer-events: none;
+    position: absolute;
+    height: 0;
+    width: 100%;
+    outline: none;
+}
+
+.thumb--zindex-3 {
+    z-index: 3;
+}
+
+.thumb--zindex-4 {
+    z-index: 4;
+}
+
+.thumb--zindex-5 {
+    z-index: 5;
+}
+
+/* For Firefox */
+.thumb::-moz-range-thumb {
+    background-color: #f1f5f7;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 0 1px 1px #ced4da;
+    cursor: pointer;
+    height: 18px;
+    width: 18px;
+    margin-top: 4px; /* Adjust if needed to align with track */
+    pointer-events: all;
+    position: relative;
+}
+
+/* For Chrome and Safari */
+.thumb::-webkit-slider-thumb {
+    background-color: white; /* White circle handle */
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    height: 20px;
+    width: 20px;
+    margin-top: -8px; /* Center the thumb on the track */
+    pointer-events: all;
+    position: relative;
+    -webkit-appearance: none;
+}
+
+/* Slider Track */
+.slider {
+    position: relative;
+    z-index: 1;
+    height: 5px;
+    margin: 10px 0;
+}
+
+.slider__track,
+.slider__range {
+    position: absolute;
+    height: 100%;
+}
+
+.slider__track {
+    width: 100%;
+    background-color: #e0e0e0; /* Grey track */
+    border-radius: 5px;
+}
+
+.slider__range {
+    background-color: #007bff; /* Blue active range */
+    border-radius: 5px;
+}
+
+.slider__left-value,
+.slider__right-value {
+    position: absolute;
+    top: -25px;
+    font-size: 14px;
+    color: #333;
+}
+
+.slider__left-value {
+    left: 6px;
+}
+
+.slider__right-value {
+    right: -6px;
+}
+
+/* Price Input Fields */
+.price-inputs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.price-input-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.price-input-group .label {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.price-inputs input[type="number"] {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.price-inputs input[type="number"]::-webkit-outer-spin-button,
+.price-inputs input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none; /* Hide arrows for Chrome/Safari */
+    margin: 0;
+}
+
+.to-separator {
+    margin: 0 10px;
+    font-size: 14px;
+    color: #666;
+}
+
+.max-input-wrapper {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 0 5px;
+}
+
+.max-input-wrapper span {
+    color: #666;
+    font-size: 14px;
+}
+
+.max-input-wrapper input {
+    border: none;
+    flex-grow: 1;
+    text-align: left;
+    padding-left: 5px;
+    padding-right: 0;
+}
+
+.max-input-wrapper .plus-symbol {
+    margin-left: 5px;
+}
+
+/* Adjust the Shop.css for the filter group itself if needed */
+.shopcontainer .filtersec .filter-group {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.shopcontainer .filtersec .filter-group:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.shopcontainer .filtersec .filter-group h4 {
+    margin-bottom: 15px;
+    font-size: 18px;
+    color: #333;
+}

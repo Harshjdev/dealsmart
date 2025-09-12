@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import './PriceRangeSlider.css'; // You'll create this CSS file
 
-const PriceRangeSlider = ({ min, max, value, onChange, currencySymbol = '₹' }) => {
+const PriceRangeSlider = ({ min, max, value, onChange, currencySymbol = 'AED' }) => {
     const [minVal, setMinVal] = useState(value[0]);
     const [maxVal, setMaxVal] = useState(value[1]);
     const minValRef = useRef(null);

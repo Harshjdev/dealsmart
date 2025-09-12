@@ -1,21 +1,21 @@
 /* --- Product Card --- */
 .product-card {
-    background-color: #ffffff;
-    border-radius: 15px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    height: 370px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     overflow: hidden;
-    position: relative;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    cursor: pointer;
     display: flex;
     flex-direction: column;
+    transition: all 0.2s ease;
+    position: relative;
 }
 
 
-/* .product-card:hover {
+.product-card:hover {
     transform: translateY(-8px);
     box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-} */
+}
 
 /* --- Image Container --- */
 .product-image-container {
@@ -37,10 +37,9 @@
 
 /* Each slide */
 .product-image {
-    min-width: 100%;
+    width: 100%;
     height: 100%;
     object-fit: contain;
-    /* or cover if you want cropped images */
     flex-shrink: 0;
 }
 
@@ -143,7 +142,7 @@
 }
 
 .cardp-title {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
     color: #333;
     margin: 0 0 4px 0;
@@ -157,21 +156,91 @@
 }
 
 .product-price {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
+    font-family: "Segoe UI", sans-serif;
+    font-size: 12px;
+    line-height: 1.8;
 }
 
+.price-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 15px;
+    padding: 5px;
+}
+
+.price-line .label {
+    font-weight: 500;
+    margin-right: 4px;
+}
+
+.price-line .value {
+    font-weight: bold;
+}
+
+.price-line .icon {
+    font-size: 14px;
+}
+
+.price-line.final .value {
+    color: #43af05;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 15px;
+    padding: 5px;
+}
+
+.price-line.gold {
+    background-color: #fff9db;
+    color: #5a4b00;
+}
+
+.price-line.gold .value {
+    color: #5a4b00;
+    /* match dark gold */
+}
+
+.price-line.platinum {
+    background-color: #e6f2ff;
+    /* light blue */
+    color: #003366;
+    /* dark blue text */
+}
+
+.price-line.platinum .value {
+    color: #003366;
+    /* match dark blue */
+}
+
+.price-line.original .value {
+    text-decoration: line-through;
+    color: #999;
+}
+
+
+
 .current-price {
-    font-size: 16px;
-    font-weight: 700;
-    color: #007bff;
+    font-size: 14PX;
+    font-weight: 800;
+    margin: 0PX;
+    color: #f0c14b;
 }
 
 .original-price {
-    font-size: 0.9rem;
-    color: #999;
+    font-size: 12px;
+    font-weight: 200;
+    color: #888;
     text-decoration: line-through;
+}
+
+
+.goldicon {
+    color: #d4af06;
+}
+
+.platicon {
+    color: #0b6cda;
 }
 
 /* --- Action Buttons --- */
@@ -210,24 +279,36 @@
 }
 
 .add-to-cart-btn {
-    background: #022a57;
-    color: #ffffff;
+    background: black;
+    color: #f0c14b;
     border: none;
 }
 
 .buy-now-btn {
     background: #f0c14b;
-    color: #fff;
+    color: #000000;
     border: none;
 }
 
-@media (max-width: 767px) {
+.normalplan {
+    font-size: 13px;
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
 
+.smartplan {
+    display: flex;
+    gap: 5px;
+    justify-content: space-between;
+}
+
+@media (max-width: 767px) {
     .product-card {
-        height: 300px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        height: 450px;
     }
 
     /* Ensure image container doesn't overflow */
@@ -248,6 +329,7 @@
 
     .product-actions {
         bottom: 0;
-        height: 35px;
     }
+
+
 }

@@ -1,37 +1,65 @@
 .display-card {
-    padding-bottom: 20px;
-    text-align: center;
-    width: 190px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    width: 195px;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease-in-out;
+    font-family: Arial, sans-serif;
+    border: 1px solid #eee;
+    border-radius: 20px;
+    padding: 22px;
 }
 
+
 .display-card-image {
-    max-width: 100%;
-    height: auto;
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
 }
 
 .display-card-title {
-    font-size: 1.1em;
-    margin: 0px;
-    color: #333;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000000;
+    margin: 4px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.display-card-description {
-    font-size: 0.9em;
-    color: #007bff;
+.price-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+    font-size: 14PX;
+    font-weight: 800;
+    margin: 0PX;
+    color: #f0c14b;
+}
+
+.price {
+    font-size: 18px;
     font-weight: bold;
-    cursor: pointer;
-    margin-top: auto;
+    color: #111;
 }
 
-.display-card-description:hover {
-    text-decoration: underline;
+.mrp {
+    font-size: 12px;
+    font-weight: 200;
+    color: #888;
+    text-decoration: line-through;
 }
 
 .display-card-discount {
-    font-weight: bold;
     margin: 0px;
-    color: #007bff;
+    font-size: 13px;
+    color: #388e3c;
+    font-weight: 500;
+}
+
+@media (min-width: 1400px) {
+    .display-card {
+        padding: 35px;
+    }
 }

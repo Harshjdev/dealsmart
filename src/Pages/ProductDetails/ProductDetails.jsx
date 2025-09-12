@@ -242,6 +242,7 @@ const ProductDetails = () => {
                     <h1 className="similarhead">More From {product.brand_name}</h1>
                     <CardSlider
                         items={similarProducts}
+                        slidesToShow={5}
                         renderItem={(item) => (
                             <ProductCard
                                 key={item.id}

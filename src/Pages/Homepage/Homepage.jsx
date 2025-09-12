@@ -24,14 +24,9 @@ import DisplayCard from "../../Components/DisplayCard/DisplayCard";
 import { catProduct } from "../../store/Services/AllApi";
 import { brandProduct, brandlayout as fetchBrandLayout } from "../../store/Services/AllApi";
 import ProductGridCard from "../../Components/ProductGridCard/ProductGridCard";
-import { useNavigate } from "react-router-dom";
-import { IoIosHome } from "react-icons/io";
-import { FaSearch } from "react-icons/fa";
+import { Link, useNavigate } from "react-router-dom";
+
 import { useWishlist } from "../../Context/WishListContext";
-import { FaHeart } from "react-icons/fa";
-import { FaUser } from "react-icons/fa";
-
-
 
 
 // Helper function to flatten nested category data
@@ -95,6 +90,9 @@ const Homepage = () => {
         }
     };
 
+    useEffect(() => {
+        window.scroll(0, 0);
+    }, []);
 
 
 
@@ -229,7 +227,7 @@ const Homepage = () => {
 
     console.log(cateProductData, "cate product data");
     console.log(brandProductData, "brandproduct")
-
+    console.log(subBannerData, "banner")
 
 
     return (
@@ -239,7 +237,7 @@ const Homepage = () => {
             <h1 className="bestsellertxt">Best Sellers</h1>
             <CardSlider
                 items={featProductData}
-                slidesToShow={4}     // desktop slides
+                slidesToShow={5}     // desktop slides
                 customResponsive={1} // mobile slides slidesToShow={4}
                 renderItem={(product) => (
                     <ProductCard
@@ -258,9 +256,17 @@ const Homepage = () => {
 
             <div className="main-container">
                 {brandLayoutData.map((brand) => (
-                    <section key={brand.id} className="brand-section"> {/* Use <section> for semantic HTML */}
-                        <h2 className="brand-section-title">{brand.description}</h2> {/* H2 for section title */}
-
+                    <section key={brand.id} className="brand-section">
+                        {brandProductData[brand.id] && brandProductData[brand.id].length > 0 && (
+                            <div className="brand-section-footer">
+                                <button
+                                    className="view-all-button"
+                                    onClick={() => navigate(`/shop?brand_id=${brand.id}&page=1`)}
+                                >
+                                    {brand.description} Products
+                                </button>
+                            </div>
+                        )}
                         <div className="brand-products-grid">
                             {brandProductData[brand.id] && brandProductData[brand.id].length > 0 ? (
                                 brandProductData[brand.id].slice(0, 4).map((product) => (
@@ -270,19 +276,20 @@ const Homepage = () => {
                                 <p className="no-products-message">No products available for this brand.</p>
                             )}
                         </div>
-                        {brandProductData[brand.id] && brandProductData[brand.id] && (
-                            <div className="brand-section-footer">
-                                <button
-                                    className="view-all-button"
-                                    onClick={() => { navigate(`/shop?brand_id=${brand.id}&page=1`) }}>
-                                    View All {brand.description} Products
-                                </button>
-                            </div>
-                        )}
                     </section>
                 ))}
-            </div>
 
+                {/* Sub banner outside brand loop */}
+                {subBannerData[0] && (
+                    <div className="sub-banners">
+                        <img
+                            src={subBannerData[0].image_url}
+                            alt={subBannerData[0].title}
+                            className="sub-banner-image"
+                        />
+                    </div>
+                )}
+            </div>
 
             <div>
                 {catelayoutData.map((category) => (
@@ -290,7 +297,7 @@ const Homepage = () => {
                         <h3 className="catdesc">{category.description}</h3>
                         <CardSlider
                             items={cateProductData[category.id] || []}
-                            slidesToShow={6}
+                            slidesToShow={5}
                             className="cate-slider"
                             renderItem={(product) => (
                                 <DisplayCard
@@ -299,7 +306,8 @@ const Homepage = () => {
                                     image={product.feature_image_url}
                                     title={product.title}
                                     discount={product.discount}
-                                    description={`Price: AED ${product.final_price}`}
+                                    finalprice={product.final_price}
+                                    price={product.price}
                                     child_category_name={product.child_category_name}
                                 />
                             )}
@@ -315,7 +323,7 @@ const Homepage = () => {
                 <>
                     <CardSlider
                         items={homeProductData}
-                        slidesToShow={4}
+                        slidesToShow={5}
                         renderItem={(product) => (
                             <ProductCard
                                 key={product.id}
@@ -328,28 +336,6 @@ const Homepage = () => {
                 </>
             </section>
 
-            <div class="bottom-navbar">
-                <a href="#" class="botnav-icon">
-                    <IoIosHome />
-                </a>
-                <a href="#" class="botnav-icon">
-                    <FaSearch />
-                </a>
-                <a href="#" class="nav-item trips">
-                    <span>Shop</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <div className="header-wishlist" >
-                        <FaHeart className="wishlisticon" />
-                        {wishlist.length > 0 && (
-                            <span className="wishlist-badge">{wishlist.length}</span>
-                        )}
-                    </div>
-                </a>
-                <a href="#" class="botnav-icon">
-                    <FaUser />
-                </a>
-            </div>
 
 
             <div>

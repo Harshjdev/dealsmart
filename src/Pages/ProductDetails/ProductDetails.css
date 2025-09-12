@@ -37,7 +37,6 @@
 
 .product-info-scrollable p {
     margin: 5px 0px;
-    font-size: 16px;
 }
 
 .price-block {
@@ -49,14 +48,47 @@
 
 .original-price {
     font-size: 12px;
+    font-weight: 200;
+    color: #888;
     text-decoration: line-through;
-    color: #861010;
 }
 
 .final-price {
-    font-size: 20px;
-    font-weight: bold;
-    color: rgb(189, 14, 14);
+    font-size: 2rem;
+    font-weight: 900;
+    color: #16a34a;
+}
+
+.final-pricecart {
+    color: #267700;
+    font-weight: 600;
+}
+
+.final-pricecart strong {
+
+    color: #267700;
+}
+
+.gold-price {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 15px;
+    font-weight: 600;
+    background-color: #fff9db;
+    color: #5a4b00;
+}
+
+.plat-price {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    border-radius: 15px;
+    background-color: #e6f2ff;
+    color: #003366;
 }
 
 .discount {

@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
+import OtpForm from "../OtpForm/OtpForm";
+import { UserContext } from "../../Context/UserContext";
 
-const RegisterForm = ({ onSwitchToLogin }) => {
+const RegisterForm = ({ onLoginSuccess }) => {
+    const { setUser } = useContext(UserContext);
+
     const [formData, setFormData] = useState({
         fname: "",
         lname: "",
@@ -12,6 +16,7 @@ const RegisterForm = ({ onSwitchToLogin }) => {
     });
 
     const [fieldErrors, setFieldErrors] = useState({});
+    const [showOtpForm, setShowOtpForm] = useState(false);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -27,21 +32,20 @@ const RegisterForm = ({ onSwitchToLogin }) => {
         }
 
         try {
-            const res = await fetch("https://cords.tranktechnologies.com/api/customer-register", {
+            const res = await fetch("https://backend.thedealsmart.ae/api/customer-register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "X-Register-Key": "super-secret-register-key",
                 },
-                body: JSON.stringify(formData),
+                body: JSON.stringify({ email: formData.email }),
             });
 
             const data = await res.json();
 
             if (res.ok) {
-                alert("Registration successful!");
                 setFieldErrors({});
-                onSwitchToLogin();
+                setShowOtpForm(true); // ✅ move to OTP step
             } else {
                 if (data.errors) {
                     setFieldErrors(data.errors);
@@ -57,42 +61,42 @@ const RegisterForm = ({ onSwitchToLogin }) => {
 
     const errorStyle = { color: "red", fontSize: "14px" };
 
+    // ✅ Handle OTP success: save user + close modal
+    const handleOtpSuccess = (userData) => {
+        localStorage.setItem("user", JSON.stringify(userData));
+        setUser(userData);
+
+        if (onLoginSuccess) {
+            onLoginSuccess(userData); // ✅ tells LoginModal to close
+        }
+    };
+
     return (
         <>
-            <h2 className="login-title">Register</h2>
-            <form className="login-form" onSubmit={handleSubmit}>
-                {fieldErrors.general && (
-                    <div style={errorStyle}>{fieldErrors.general[0]}</div>
-                )}
+            {!showOtpForm ? (
+                <>
+                    <h2 className="login-title">Register</h2>
+                    <form className="login-form" onSubmit={handleSubmit}>
+                        {fieldErrors.general && (
+                            <div style={errorStyle}>{fieldErrors.general[0]}</div>
+                        )}
 
-                <input type="text" name="fname" placeholder="First Name" className="login-input" required onChange={handleChange} />
-                {fieldErrors.fname && <div style={errorStyle}>{fieldErrors.fname[0]}</div>}
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Email"
+                            className="login-input"
+                            required
+                            onChange={handleChange}
+                        />
+                        {fieldErrors.email && <div style={errorStyle}>{fieldErrors.email[0]}</div>}
 
-                <input type="text" name="lname" placeholder="Last Name" className="login-input" required onChange={handleChange} />
-                {fieldErrors.lname && <div style={errorStyle}>{fieldErrors.lname[0]}</div>}
-
-                <input type="email" name="email" placeholder="Email" className="login-input" required onChange={handleChange} />
-                {fieldErrors.email && <div style={errorStyle}>{fieldErrors.email[0]}</div>}
-
-                <input type="text" name="pan_card" placeholder="PAN Card" className="login-input" required onChange={handleChange} />
-                {fieldErrors.pan_card && <div style={errorStyle}>{fieldErrors.pan_card[0]}</div>}
-
-                <input type="text" name="phone_no" placeholder="Phone Number" className="login-input" required onChange={handleChange} />
-                {fieldErrors.phone_no && <div style={errorStyle}>{fieldErrors.phone_no[0]}</div>}
-
-                <input type="password" name="password" placeholder="Password" className="login-input" required onChange={handleChange} />
-                {fieldErrors.password && <div style={errorStyle}>{fieldErrors.password[0]}</div>}
-
-                <input type="password" name="confirmPass" placeholder="Confirm Password" className="login-input" required onChange={handleChange} />
-                {fieldErrors.confirmPass && <div style={errorStyle}>{fieldErrors.confirmPass[0]}</div>}
-
-                <button type="submit" className="login-button">Register</button>
-            </form>
-
-            <p className="register-text">
-                Already have an account?{" "}
-                <a href="#" onClick={onSwitchToLogin}>Login</a>
-            </p>
+                        <button type="submit" className="login-button">Register</button>
+                    </form>
+                </>
+            ) : (
+                <OtpForm email={formData.email} onSuccess={handleOtpSuccess} />
+            )}
         </>
     );
 };

@@ -3,111 +3,35 @@ import { toast } from "react-toastify";
 import { loginCustomer } from "../../store/Services/AllApi";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../Context/UserContext";
+import OtpForm from "../OtpForm/OtpForm"; // ✅ new component
 
 const LoginForm = ({ onSwitchToRegister, onLoginSuccess }) => {
     const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
+    const [step, setStep] = useState("login"); // login → otp
+    const [pendingEmail, setPendingEmail] = useState("");
 
     const navigate = useNavigate();
-    const { setUser, pendingCheckout, setPendingCheckout } = useContext(UserContext);
+    const { setUser, pendingCheckout, setPendingCheckout } =
+        useContext(UserContext);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
 
         try {
-            const loginResponse = await loginCustomer({ email, password });
+            // ✅ send only email in payload
+            const loginResponse = await loginCustomer({ email });
 
             if (loginResponse.status) {
-                const user = loginResponse.user;
-                const token = user.token;
-                const serverCart = loginResponse.cart_data || [];
-
-                if (!user || !token) {
-                    toast.error("Missing user or token in the response.");
-                    setLoading(false);
-                    return;
-                }
-
-                localStorage.setItem("token", token);
-                localStorage.setItem("user", JSON.stringify(user));
-                setUser(user);
-                window.dispatchEvent(new Event("user-logged-in"));
-                window.dispatchEvent(new Event("cartChanged")); // 👈
-                toast.success("Login successful!");
-
-                try {
-                    const localCartDataString = localStorage.getItem("cart");
-                    const localCart = localCartDataString ? JSON.parse(localCartDataString) : [];
-
-                    const mergedCart = [];
-
-                    const addToMergedCart = (item) => {
-                        const existing = mergedCart.find(
-                            (i) => i.id === item.id && i.vendor_id === item.vendor_id
-                        );
-
-                        if (existing) {
-                            existing.quantity += item.quantity;
-                            existing.final_price = Math.max(existing.final_price, item.final_price || item.price);
-                        } else {
-                            mergedCart.push({ ...item });
-                        }
-                    };
-
-                    serverCart.forEach(addToMergedCart);
-                    localCart.forEach(addToMergedCart);
-
-                    const transformedCartData = mergedCart.map(item => ({
-                        ...item,
-                        id: parseInt(item.id, 10),
-                        final_price: parseFloat(item.final_price || item.price),
-                        price: parseFloat(item.price),
-                        discount: String(item.discount || "0"),
-                        vendor_id: parseInt(item.vendor_id, 10),
-                        quantity: parseInt(item.quantity, 10)
-                    }));
-
-                    const cartPayload = {
-                        user_id: user.user_id,
-                        cart_data: transformedCartData
-                    };
-
-                    const saveCartResponse = await fetch("https://cords.tranktechnologies.com/api/save-cart", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "Accept": "application/json",
-                            "Authorization": `Bearer ${token}`
-                        },
-                        body: JSON.stringify(cartPayload),
-                    });
-
-                    if (!saveCartResponse.ok) {
-                        const errorData = await saveCartResponse.json();
-                        throw new Error(errorData.message || "Cart sync failed.");
-                    }
-
-                    localStorage.setItem("cart", JSON.stringify(transformedCartData));
-                    window.dispatchEvent(new Event("cart-updated"));
-
-                } catch (cartError) {
-                    console.error("Cart sync error:", cartError);
-                    toast.error(cartError.message || "Could not sync your cart.");
-                }
-
-                if (pendingCheckout?.type === "buyNow") {
-                    navigate("/checkout", { state: { buyNowProduct: pendingCheckout.product } });
-                } else if (pendingCheckout?.type === "cart") {
-                    navigate("/checkout");
-                }
-
-                setPendingCheckout(null);
-                if (onLoginSuccess) onLoginSuccess(user);
-
+                // ✅ Show OTP step, don't setUser yet
+                setPendingEmail(email);
+                setStep("otp");
+                toast.success("OTP sent to your email!");
             } else {
-                toast.error(loginResponse.message || "Login failed. Please check your credentials.");
+                toast.error(
+                    loginResponse.message || "Login failed. Please check your email."
+                );
             }
         } catch (error) {
             console.error("Login error:", error);
@@ -117,52 +41,58 @@ const LoginForm = ({ onSwitchToRegister, onLoginSuccess }) => {
         }
     };
 
-
+    // ✅ Handle OTP success here
+    const handleOtpSuccess = async (user, token) => {
+        try {
+            localStorage.setItem("token", token);
+            localStorage.setItem("user", JSON.stringify(user));
+            setUser(user);
+            window.dispatchEvent(new Event("user-logged-in"));
+            toast.success("Login successful!");
+            if (onLoginSuccess) onLoginSuccess(user);
+        } catch (err) {
+            console.error("OTP success handling failed:", err);
+            toast.error("Login failed after OTP.");
+        }
+    };
 
 
     return (
         <div className="login-wrapper">
-            <h2 className="login-title">Login</h2>
+            {step === "login" && (
+                <>
+                    <h2 className="login-title">Login</h2>
+                    <form className="login-form" onSubmit={handleSubmit}>
+                        <input
+                            type="email"
+                            placeholder="Email"
+                            className="login-input"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
 
-            <form className="login-form" onSubmit={handleSubmit}>
-                <input
-                    type="email"
-                    placeholder="Email"
-                    className="login-input"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
+                        <button type="submit" className="login-button" disabled={loading}>
+                            {loading ? "Sending OTP..." : "Login"}
+                        </button>
+                    </form>
+
+                    <p className="register-text">
+                        Don’t have an account?{" "}
+                        <a href="#" onClick={onSwitchToRegister}>
+                            Register
+                        </a>
+                    </p>
+                </>
+            )}
+
+            {step === "otp" && (
+                <OtpForm
+                    email={pendingEmail}           // pass the email from login step
+                    onSuccess={(user) => handleOtpSuccess(user)} // pass user + token to your login success handler
                 />
+            )}
 
-                <input
-                    type="password"
-                    placeholder="Password"
-                    className="login-input"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
-
-                <div className="login-options">
-                    <label>
-                        <input type="checkbox" /> Remember me
-                    </label>
-                    <a href="#" className="forgot-link">
-                        Forgot Password?
-                    </a>
-                </div>
-
-                <button type="submit" className="login-button" disabled={loading}>
-                    {loading ? "Logging in..." : "Login"}
-                </button>
-            </form>
-
-            <p className="register-text">
-                Don’t have an account?{" "}
-                <a href="#" onClick={onSwitchToRegister}>
-                    Register
-                </a>
-            </p>
         </div>
     );
 };

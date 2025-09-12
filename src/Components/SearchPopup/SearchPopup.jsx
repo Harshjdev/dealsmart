@@ -10,14 +10,12 @@ const SearchPopup = ({ tagsData, categories, onClose }) => {
         const saved = JSON.parse(localStorage.getItem("recentSearches")) || [];
         setRecentSearches(saved);
     }, []);
-
     const clearSearches = (e) => {
-        e.stopPropagation(); // Prevent popup from closing
+        e.stopPropagation(); 
         localStorage.removeItem("recentSearches");
         setRecentSearches([]);
         setSearchTerm("");
     };
-
     const handleTagClick = (tagId) => {
         navigate(`/shop?tag=${tagId}`);
         onClose?.();

@@ -2,9 +2,13 @@ import { useWishlist } from "../../Context/WishListContext";
 import ProductCard from "../../Components/ProductCard/ProductCard";
 import "./Wishlist.css";
 import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import heartImage from "../../assets/heart.png"
 
 const Wishlist = () => {
+    useEffect(() => {
+        window.scroll(0, 0);
+    }, []);
     const { wishlist } = useWishlist();
     const navigate = useNavigate();
 

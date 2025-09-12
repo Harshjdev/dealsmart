@@ -208,7 +208,7 @@ const Cart = () => {
 
                                         <div className="pricediv">
                                             <p className="original-price">{item.price}</p>
-                                            <p className="item-price">₹ {item.final_price}</p>
+                                            <p className="item-price">AED {item.final_price}</p>
                                             <span className="discount"> {item.discount}% Off</span>
                                         </div>
 
@@ -248,16 +248,16 @@ const Cart = () => {
                     <h3>Payment Summary</h3>
                     <p>Your cart contains {cartItems.length} {cartItems.length === 1 ? "product" : "products"}</p>
                     <div className="summary-prices">
-                        <div><span>Subtotal</span><span>₹ {subtotal.toFixed(2)}</span></div>
-                        <div><span>GST</span><span>₹ {gstAmount.toFixed(2)}</span></div>
+                        <div><span>Subtotal</span><span>AED{subtotal.toFixed(2)}</span></div>
+                        <div><span>GST</span><span>AED{gstAmount.toFixed(2)}</span></div>
                         <div><span>Shipping</span><span>Free</span></div>
                         <div className="total" style={{ display: "flex", justifyContent: "space-between" }}>
                             <span>Total</span>
-                            <span>₹ {discountedTotal.toFixed(2)}</span>
+                            <span>AED{discountedTotal.toFixed(2)}</span>
                         </div>
                         {discount > 0 && (
                             <div style={{ fontSize: "0.85rem", color: "green", marginTop: "4px" }}>
-                                Discount applied: - ₹{discount.toFixed(2)}
+                                Discount applied: - AED{discount.toFixed(2)}
                             </div>
                         )}
                     </div>
@@ -282,6 +282,7 @@ const Cart = () => {
                     <h1 className="similarhead">Similar Products</h1>
                     <CardSlider
                         items={similarProducts}
+                        slidesToShow={5}
                         renderItem={(item) => <ProductCard product={item} />}
                     />
                 </>

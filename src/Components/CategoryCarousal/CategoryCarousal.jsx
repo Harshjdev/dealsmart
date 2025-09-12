@@ -6,50 +6,14 @@ import "../Carousal/Carousal.css";
 import { MdOutlineKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
 import { cordsCategory } from '../../store/Services/AllApi';
 
-/**
- * Processes the nested category data from the API to create a flat list.
- * Each item in the list contains a 'path' object with all parent IDs needed for the URL.
- * @param {Array} categories - The raw nested category array from the API.
- * @returns {Array} A flat array of category objects.
- */
 const buildCategoryPaths = (categories) => {
-    const flatList = [];
-
-    // Recursive function to traverse the category tree
-    const traverse = (categoryNode, parentPath = {}) => {
-        // 1. Determine the path for the current category
-        let currentPath;
-        if (!parentPath.categoryId) { // This is a top-level category
-            currentPath = { categoryId: categoryNode.id };
-        } else if (!parentPath.subCategoryId) { // This is a sub-category (level 2)
-            currentPath = { ...parentPath, subCategoryId: categoryNode.id };
-        } else { // This is a child-category (level 3)
-            currentPath = { ...parentPath, childCategoryId: categoryNode.id };
-        }
-
-        // 2. Add the category to our flat list, including its full path
-        flatList.push({
-            id: categoryNode.id,
-            name: categoryNode.title,
-            imageUrl: categoryNode.image_url || null,
-            path: currentPath, // Store the generated path object
-        });
-
-        // 3. Continue traversing if there are more subcategories
-        if (categoryNode.subcategories && categoryNode.subcategories.length > 0) {
-            categoryNode.subcategories.forEach((sub) => traverse(sub, currentPath));
-        }
-    };
-
-    categories.forEach((cat) => traverse(cat));
-    return flatList;
+    return categories.map((category) => ({
+        id: category.id,
+        name: category.title,
+        imageUrl: category.image_url || null,
+        path: { categoryId: category.id },
+    }));
 };
-
-/**
- * Generates a URL query string from a path object.
- * @param {Object} path - The path object (e.g., { categoryId: 1, subCategoryId: 2 }).
- * @returns {string} The full URL for the shop page.
- */
 const generateUrlFromPath = (path) => {
     const params = new URLSearchParams();
     if (path.categoryId) params.set('category_id', path.categoryId);
@@ -64,8 +28,7 @@ const CategoryCarousel = () => {
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [emblaRef, emblaApi] = useEmblaCarousel({
-        loop: false, align: 'start', dragFree: true,           // allows smooth dragging
-        containScroll: 'trimSnaps'
+        loop: true, align: 'start', dragFree: true,
     });
 
     useEffect(() => {
@@ -105,9 +68,8 @@ const CategoryCarousel = () => {
         <div className="category-carousel">
             <div className="category-carousel__viewport" ref={emblaRef}>
                 <div className="category-carousel__container">
-                    {categoriesWithImages.map((category) => (
-                        <div className="category-carousel__slide" key={category.id}>
-                            {/* Use the new URL generation function */}
+                    {[...categoriesWithImages, ...categoriesWithImages, ...categoriesWithImages].map((category, index) => (
+                        <div className="category-carousel__slide" key={`${category.id}-${index}`}>
                             <Link to={generateUrlFromPath(category.path)}>
                                 <div className="category-item">
                                     <img src={category.imageUrl} alt={category.name} />
@@ -117,6 +79,7 @@ const CategoryCarousel = () => {
                         </div>
                     ))}
                 </div>
+
             </div>
 
             <>

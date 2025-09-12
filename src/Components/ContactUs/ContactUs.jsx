@@ -10,6 +10,9 @@ import { useNavigate } from "react-router-dom";
 const ContactUs = () => {
     const navigate = useNavigate();
     const [categories, setCategories] = useState([]);
+    useEffect(() => {
+        window.scroll(0, 0);
+    }, []);
 
 
     const formik = useFormik({

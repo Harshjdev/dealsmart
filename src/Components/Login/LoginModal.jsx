@@ -14,7 +14,8 @@ const LoginModal = ({ onClose }) => {
                 </button>
 
                 {isRegistering ? (
-                    <RegisterForm onSwitchToLogin={() => setIsRegistering(false)} />
+                    <RegisterForm onSwitchToLogin={() => setIsRegistering(false)} onLoginSuccess={onClose} />
+
                 ) : (
                     <LoginForm
                         onSwitchToRegister={() => setIsRegistering(true)}

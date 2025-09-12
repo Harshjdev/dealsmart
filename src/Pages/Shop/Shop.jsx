@@ -22,15 +22,26 @@ const Shop = () => {
     const [selectedFilters, setSelectedFilters] = useState({
         brand: [],
         category: [],
+        subCategory: [],
         tag: [],
         minPrice: 0,
         maxPrice: 2000,
         rating: null,
     });
     const { loading, setLoading } = useLoader();
-    const [maxPriceValue, setMaxPriceValue] = useState(2000); // slider max
+    const [maxPriceValue, setMaxPriceValue] = useState(10000); // slider max
     const [localPriceRange, setLocalPriceRange] = useState([0, 2000]); // slider local range
     const isInitialMount = useRef(true);
+    const [openFilter, setOpenFilter] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
+
+    // Detect screen size
+    useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth <= 768);
+        handleResize();
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, []);
 
     // Fetch products from API
     const fetchProducts = async (page = 1, currentFilters) => {
@@ -51,6 +62,10 @@ const Shop = () => {
             if (filtersToApply.category.length > 0) {
                 params.category_id = filtersToApply.category.join(",");
             }
+            if (filtersToApply.subCategory.length > 0) {
+                params.sub_category_id = filtersToApply.subCategory.join(",");
+            }
+
             if (filtersToApply.tag.length > 0) {
                 params.tag_id = filtersToApply.tag.join(",");
             }
@@ -110,6 +125,7 @@ const Shop = () => {
     useEffect(() => {
         const brandId = searchParams.get("brand_id");
         const categoryId = searchParams.get("category_id");
+        const subCategoryId = searchParams.get("sub_category_id");
         const tagId = searchParams.get("tag_id");
         const minPrice = searchParams.get("min_price");
         const maxPrice = searchParams.get("max_price");
@@ -118,6 +134,7 @@ const Shop = () => {
         const newFilters = {
             brand: brandId ? brandId.split(",") : [],
             category: categoryId ? categoryId.split(",") : [],
+            subCategory: subCategoryId ? subCategoryId.split(",") : [],
             tag: tagId ? tagId.split(",") : [],
             minPrice: minPrice ? Number(minPrice) : 0,
             maxPrice: maxPrice ? Number(maxPrice) : maxPriceValue,
@@ -146,6 +163,9 @@ const Shop = () => {
             const params = {};
             if (selectedFilters.brand.length > 0) params.brand_id = selectedFilters.brand.join(",");
             if (selectedFilters.category.length > 0) params.category_id = selectedFilters.category.join(",");
+            if (selectedFilters.subCategory.length > 0) {
+                params.sub_category_id = selectedFilters.subCategory.join(",");
+            }
             if (selectedFilters.tag.length > 0) params.tag_id = selectedFilters.tag.join(",");
             if (selectedFilters.minPrice !== 0) params.min_price = selectedFilters.minPrice.toString();
             if (selectedFilters.maxPrice !== maxPriceValue) params.max_price = selectedFilters.maxPrice.toString();
@@ -197,72 +217,178 @@ const Shop = () => {
 
     return (
         <div className="shopcontainer">
-            <div className="filtersec">
-                {/* Brand Filter */}
-                <div className="filter-group">
-                    <h4>Brand</h4>
-                    <ul>
-                        {brands.map((brand) => (
-                            <li key={brand.id}>
+            <div className="filters-container">
+                {isMobile ? (
+                    <>
+                        {/* Mobile: Show Button */}
+                        <div className="filter-buttons">
+                            <button
+                                className="filter-btn"
+                                onClick={() => setOpenFilter(true)}
+                            >
+                                Brands
+                            </button>
+                        </div>
+                        {/* Price Slider */}
+                        <div className="filter-group">
+                            <h4>Price</h4>
+                            <div className="range-slider-container">
                                 <input
-                                    type="checkbox"
-                                    id={`brand-${brand.id}`}
-                                    checked={selectedFilters.brand.includes(brand.id.toString())}
+                                    type="range"
+                                    min={0}
+                                    max={maxPriceValue}
+                                    value={localPriceRange[0]}
                                     onChange={(e) => {
-                                        const brandId = brand.id.toString();
-                                        if (e.target.checked) {
-                                            handleFilterChange("brand", [...selectedFilters.brand, brandId]);
-                                        } else {
-                                            handleFilterChange("brand", selectedFilters.brand.filter(id => id !== brandId));
-                                        }
+                                        const newMin = Number(e.target.value);
+                                        handleLocalPriceChange(Math.min(newMin, localPriceRange[1]), localPriceRange[1]);
                                     }}
+                                    onMouseUp={handlePriceSliderMouseUp}
+                                    onTouchEnd={handlePriceSliderMouseUp}
+                                    className="range-min"
                                 />
-                                <label htmlFor={`brand-${brand.id}`}>{brand.name}</label>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={maxPriceValue}
+                                    value={localPriceRange[1]}
+                                    onChange={(e) => {
+                                        const newMax = Number(e.target.value);
+                                        handleLocalPriceChange(localPriceRange[0], Math.max(newMax, localPriceRange[0]));
+                                    }}
+                                    onMouseUp={handlePriceSliderMouseUp}
+                                    onTouchEnd={handlePriceSliderMouseUp}
+                                    className="range-max"
+                                />
+                                <div
+                                    className="range-selected-track"
+                                    style={{
+                                        left: `${(localPriceRange[0] / maxPriceValue) * 100}%`,
+                                        width: `${((localPriceRange[1] - localPriceRange[0]) / maxPriceValue) * 100}%`,
+                                    }}
+                                ></div>
+                            </div>
+                            <p className="sliderprice">Price: {localPriceRange[0]} AED - {localPriceRange[1]} AED</p>
+                        </div>
 
-                {/* Price Slider */}
-                <div className="filter-group">
-                    <h4>Price</h4>
-                    <div className="range-slider-container">
-                        <input
-                            type="range"
-                            min={0}
-                            max={maxPriceValue}
-                            value={localPriceRange[0]}
-                            onChange={(e) => {
-                                const newMin = Number(e.target.value);
-                                handleLocalPriceChange(Math.min(newMin, localPriceRange[1]), localPriceRange[1]);
-                            }}
-                            onMouseUp={handlePriceSliderMouseUp}
-                            onTouchEnd={handlePriceSliderMouseUp}
-                            className="range-min"
-                        />
-                        <input
-                            type="range"
-                            min={0}
-                            max={maxPriceValue}
-                            value={localPriceRange[1]}
-                            onChange={(e) => {
-                                const newMax = Number(e.target.value);
-                                handleLocalPriceChange(localPriceRange[0], Math.max(newMax, localPriceRange[0]));
-                            }}
-                            onMouseUp={handlePriceSliderMouseUp}
-                            onTouchEnd={handlePriceSliderMouseUp}
-                            className="range-max"
-                        />
-                        <div
-                            className="range-selected-track"
-                            style={{
-                                left: `${(localPriceRange[0] / maxPriceValue) * 100}%`,
-                                width: `${((localPriceRange[1] - localPriceRange[0]) / maxPriceValue) * 100}%`,
-                            }}
-                        ></div>
+                        {/* Popup Modal */}
+                        {openFilter && (
+                            <div className="modal-overlay">
+                                <div className="modal-box">
+                                    <button
+                                        className="close-btn"
+                                        onClick={() => setOpenFilter(false)}
+                                    >
+                                        ✖
+                                    </button>
+
+                                    <h3 className="modal-title">Brand Filters</h3>
+
+                                    <ul className="brand-list">
+                                        {brands.map((brand) => (
+                                            <li key={brand.id}>
+                                                <input
+                                                    type="checkbox"
+                                                    id={`brand-${brand.id}`}
+                                                    checked={selectedFilters.brand.includes(brand.id.toString())}
+                                                    onChange={(e) => {
+                                                        const brandId = brand.id.toString();
+                                                        if (e.target.checked) {
+                                                            handleFilterChange("brand", [...selectedFilters.brand, brandId]);
+                                                        } else {
+                                                            handleFilterChange(
+                                                                "brand",
+                                                                selectedFilters.brand.filter((id) => id !== brandId)
+                                                            );
+                                                        }
+                                                    }}
+                                                />
+                                                <label htmlFor={`brand-${brand.id}`}>{brand.name}</label>
+                                            </li>
+                                        ))}
+                                    </ul>
+
+                                    <div className="modal-actions">
+                                        <button
+                                            className="apply-btn"
+                                            onClick={() => setOpenFilter(false)}
+                                        >
+                                            Apply
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    /* Desktop: Show inline filters */
+                    <div className="filtersec">
+                        <h1>Filters</h1>
+                        <h4>Brand</h4>
+                        <ul>
+                            {brands.map((brand) => (
+                                <li key={brand.id}>
+                                    <input
+                                        type="checkbox"
+                                        id={`brand-${brand.id}`}
+                                        checked={selectedFilters.brand.includes(brand.id.toString())}
+                                        onChange={(e) => {
+                                            const brandId = brand.id.toString();
+                                            if (e.target.checked) {
+                                                handleFilterChange("brand", [...selectedFilters.brand, brandId]);
+                                            } else {
+                                                handleFilterChange(
+                                                    "brand",
+                                                    selectedFilters.brand.filter((id) => id !== brandId)
+                                                );
+                                            }
+                                        }}
+                                    />
+                                    <label htmlFor={`brand-${brand.id}`}>{brand.name}</label>
+                                </li>
+                            ))}
+                        </ul>
+                        {/* Price Slider */}
+                        <div className="filter-group">
+                            <h4>Price</h4>
+                            <div className="range-slider-container">
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={maxPriceValue}
+                                    value={localPriceRange[0]}
+                                    onChange={(e) => {
+                                        const newMin = Number(e.target.value);
+                                        handleLocalPriceChange(Math.min(newMin, localPriceRange[1]), localPriceRange[1]);
+                                    }}
+                                    onMouseUp={handlePriceSliderMouseUp}
+                                    onTouchEnd={handlePriceSliderMouseUp}
+                                    className="range-min"
+                                />
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={maxPriceValue}
+                                    value={localPriceRange[1]}
+                                    onChange={(e) => {
+                                        const newMax = Number(e.target.value);
+                                        handleLocalPriceChange(localPriceRange[0], Math.max(newMax, localPriceRange[0]));
+                                    }}
+                                    onMouseUp={handlePriceSliderMouseUp}
+                                    onTouchEnd={handlePriceSliderMouseUp}
+                                    className="range-max"
+                                />
+                                <div
+                                    className="range-selected-track"
+                                    style={{
+                                        left: `${(localPriceRange[0] / maxPriceValue) * 100}%`,
+                                        width: `${((localPriceRange[1] - localPriceRange[0]) / maxPriceValue) * 100}%`,
+                                    }}
+                                ></div>
+                            </div>
+                            <p>Price: {localPriceRange[0]} AED - {localPriceRange[1]} AED</p>
+                        </div>
                     </div>
-                    <p>Price: {localPriceRange[0]} AED - {localPriceRange[1]} AED</p>
-                </div>
+                )}
             </div>
 
             <div className={`productsec ${filteredProducts.length > 0 ? "grid-layout" : "empty-layout"}`}>

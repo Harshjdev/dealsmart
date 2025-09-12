@@ -20,11 +20,11 @@ const PriceBreakdownPopup = ({ subtotal, gstAmount, total, onClose }) => {
 
     return (
         <div className="price-breakdown-popover" ref={popupRef}>
-            <div><span>Amount</span><span>₹ {subtotal.toFixed(2)}</span></div>
-            <div><span>18% GST</span><span>₹ {gstAmount.toFixed(2)}</span></div>
+            <div><span>Amount</span><span>AED {subtotal.toFixed(2)}</span></div>
+            <div><span>18% GST</span><span>AED{gstAmount.toFixed(2)}</span></div>
             <div><span>Shipping</span><span>Free</span></div>
             <hr />
-            <div className="total-row"><span>Total</span><span>₹ {total.toFixed(2)}</span></div>
+            <div className="total-row"><span>Total</span><span>AED {total.toFixed(2)}</span></div>
         </div>
     );
 };

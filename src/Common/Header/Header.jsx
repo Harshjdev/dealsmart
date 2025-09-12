@@ -1,104 +1,18 @@
-// import "./Header.css";
-// import logo from "../../assets/logo.png";
-// import { IoSearch } from "react-icons/io5";
-// import { IoMdCart } from "react-icons/io";
-// import { FaHeart } from "react-icons/fa";
-// import { Link, useNavigate } from "react-router-dom";
-// import { useState, useContext } from "react";
-// import LoginModal from "../../Components/Login/LoginModal";
-// import { UserContext } from "../../Context/UserContext";
-// import { useCart } from "../../Context/CartContext";
-// import { useWishlist } from "../../Context/WishListContext";
-
-// export default function Header() {
-//   const { user, setUser } = useContext(UserContext);
-//   const { cartCount } = useCart();
-//   const { wishlist } = useWishlist();
-
-//   const [showLoginPopup, setShowLoginPopup] = useState(false);
-//   const navigate = useNavigate();
-
-//   const handleLoginClick = () => setShowLoginPopup(true);
-//   const handleCartClick = () => navigate("/cart");
-//   const handleWishlistClick = () => navigate("/wishlist");
-
-//   return (
-//     <header className="header">
-//       <div className="header-logo">
-//         <Link to="/">
-//           <img src={logo} alt="Logo" />
-//         </Link>
-//       </div>
-
-//       <div className="header-search">
-//         <input
-//           type="text"
-//           placeholder="Search for products, brands and more"
-//         />
-//         <button className="search-button">
-//           <IoSearch />
-//         </button>
-//       </div>
-
-//       <div className="header-actions">
-//         <div className="header-login">
-//           {user?.full_name ? (
-//             <span
-//               onClick={() => navigate("/dashboard")}
-//               style={{
-//                 fontWeight: "bold",
-//                 color: "#007bff",
-//                 cursor: "pointer",
-//               }}
-//             >
-//               Hi, {user.full_name.split(" ")[0]}
-//             </span>
-//           ) : (
-//             <button onClick={handleLoginClick}>Login</button>
-//           )}
-//         </div>
-
-//         <div className="header-wishlist" onClick={handleWishlistClick}>
-//           <FaHeart className="wishlisticon" />
-//           {wishlist.length > 0 && (
-//             <span className="wishlist-badge">{wishlist.length}</span>
-//           )}
-//         </div>
-
-//         <div className="header-cart" onClick={handleCartClick}>
-//           <IoMdCart className="carticon" />
-//           {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
-//         </div>
-//       </div>
-
-//       {showLoginPopup && (
-//         <LoginModal
-//           onClose={() => setShowLoginPopup(false)}
-//           onLoginSuccess={(user) => {
-//             localStorage.setItem("user", JSON.stringify(user));
-//             setUser(user);
-//           }}
-//         />
-//       )}
-//     </header>
-//   );
-// }
-
 import "./Header.css";
 import { FaLink } from "react-icons/fa6";
 import { FaSearch, FaHome, FaThLarge, FaTags, FaTicketAlt } from "react-icons/fa";
 import { useState, useEffect, useContext } from "react";
-import { useNavigate, Link } from "react-router-dom";
-import SearchPopup from "../../Components/SearchPopup/SearchPopup"
+import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import SearchPopup from "../../Components/SearchPopup/SearchPopup";
 import LoginModal from "../../Components/Login/LoginModal";
 import { useCart } from "../../Context/CartContext";
 import { UserContext } from "../../Context/UserContext";
-import { IoMdHome } from "react-icons/io";
-import { useSearchParams } from "react-router-dom";
 import { IoMdCart } from "react-icons/io";
 import logo from "../../../public/logo.png";
 import { FaHeart } from "react-icons/fa";
 import { useWishlist } from "../../Context/WishListContext";
+import { CiGlobe } from "react-icons/ci";
+
 
 const Header = ({ categories, tagsData }) => {
   const [searchParams] = useSearchParams();
@@ -110,8 +24,8 @@ const Header = ({ categories, tagsData }) => {
   const [isSidebarOpen, setSidebarOpen] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
   const [showLoginPopup, setShowLoginPopup] = useState(false);
-
-  console.log(categories, "head");
+  const [activeCategory, setActiveCategory] = useState(null);
+  const [currentLang, setCurrentLang] = useState("en");
 
   const handleSearchFocus = () => setShowPopup(true);
 
@@ -121,16 +35,68 @@ const Header = ({ categories, tagsData }) => {
     }
   };
 
-  const handleLogoClick = () => navigate('/');
+  const handleLogoClick = () => navigate("/");
   const handlenavigate = () => navigate("/cart");
   const toggleSidebar = () => setSidebarOpen(!isSidebarOpen);
   const toggleLoginPopup = () => setShowLoginPopup(true);
   const handleWishlistClick = () => navigate("/wishlist");
+
   useEffect(() => {
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
+  const toggleLanguage = () => {
+    const newLang = currentLang === "en" ? "ar" : "en";
+    const select = document.querySelector(".goog-te-combo");
+    if (select) {
+      select.value = newLang;
+      select.dispatchEvent(new Event("change"));
+    }
+
+    // Update direction
+    if (newLang === "ar") {
+      document.body.setAttribute("dir", "rtl");
+    } else {
+      document.body.setAttribute("dir", "ltr");
+    }
+
+    setCurrentLang(newLang);
+  };
+
+  // ✅ Translate function
+  const translateTo = (lang) => {
+    const select = document.querySelector(".goog-te-combo");
+    if (select) {
+      select.value = lang;
+      select.dispatchEvent(new Event("change"));
+    }
+
+    // Set RTL for Arabic, LTR for English
+    if (lang === "ar") {
+      document.body.setAttribute("dir", "rtl");
+    } else {
+      document.body.setAttribute("dir", "ltr");
+    }
+  };
+
+  const buildCategoryPaths = (categories) => {
+    return categories.map((category) => ({
+      id: category.id,
+      name: category.title,
+      imageUrl: category.image_url || null,
+      path: { categoryId: category.id },
+    }));
+  };
+
+  const generateUrlFromPath = (path) => {
+    const params = new URLSearchParams();
+    if (path.categoryId) params.set("category_id", path.categoryId);
+    if (path.subCategoryId) params.set("sub_category_id", path.subCategoryId);
+    if (path.childCategoryId) params.set("child_category_id", path.childCategoryId);
+
+    return `/shop?${params.toString()}`;
+  };
   return (
     <div>
       <header className="main-header">
@@ -144,7 +110,9 @@ const Header = ({ categories, tagsData }) => {
 
             <div className="header-right flex align-center">
               <div className="toggle" onClick={toggleSidebar}>
-                <span></span><span></span><span></span>
+                <span></span>
+                <span></span>
+                <span></span>
               </div>
 
               <div className="search-wrapper" style={{ position: "relative" }}>
@@ -155,9 +123,16 @@ const Header = ({ categories, tagsData }) => {
                     e.preventDefault();
                     const query = e.target.elements.searchInput.value.trim();
                     if (query) {
-                      const prevSearches = JSON.parse(localStorage.getItem("recentSearches")) || [];
-                      const updatedSearches = [query, ...prevSearches.filter(q => q !== query)].slice(0, 5);
-                      localStorage.setItem("recentSearches", JSON.stringify(updatedSearches));
+                      const prevSearches =
+                        JSON.parse(localStorage.getItem("recentSearches")) || [];
+                      const updatedSearches = [
+                        query,
+                        ...prevSearches.filter((q) => q !== query),
+                      ].slice(0, 5);
+                      localStorage.setItem(
+                        "recentSearches",
+                        JSON.stringify(updatedSearches)
+                      );
                       navigate(`/shop?search=${encodeURIComponent(query)}`);
                       setShowPopup(false);
                     }
@@ -185,19 +160,33 @@ const Header = ({ categories, tagsData }) => {
                   <SearchPopup
                     tagsData={tagsData}
                     categories={categories}
-                    onClose={() => setShowPopup(false)} // <-- Pass this
+                    onClose={() => setShowPopup(false)}
                   />
                 )}
               </div>
 
+              <div className="translate-toggle" onClick={toggleLanguage}>
+                <span className="icon"><CiGlobe /></span>
+                <span className="lang-label">
+                  {currentLang === "en" ? "العربية" : "English"}
+                </span>
+              </div>
+
               <nav className="menu">
                 <ul>
-                  <li><Link to="/">Home</Link></li>
-                  <Link to="/aboutus">About</Link>
-                  <Link to="/contactus">Contact</Link>
-                  <li onClick={toggleLoginPopup} style={{ cursor: "pointer" }}>
-                    {user?.full_name ? `Hi, ${user.full_name.split(" ")[0]}` : "Login"}
+                  <li
+                    onClick={() => {
+                      if (user) {
+                        navigate("/dashboard");
+                      } else {
+                        setShowLoginPopup(true);
+                      }
+                    }}
+                    style={{ cursor: "pointer" }}
+                  >
+                    {user ? `Hala Customer` : "Login"}
                   </li>
+
                   <div className="header-wishlist" onClick={handleWishlistClick}>
                     <FaHeart className="wishlisticon" />
                     {wishlist.length > 0 && (
@@ -208,14 +197,19 @@ const Header = ({ categories, tagsData }) => {
               </nav>
 
 
+
               <div className="cart" onClick={handlenavigate}>
                 <div className="cart-icon-wrapper">
                   <IoMdCart className="carticon" />
-                  {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                  {cartCount > 0 && (
+                    <span className="cart-badge">{cartCount}</span>
+                  )}
                 </div>
               </div>
             </div>
           </div>
+
+          {/* ✅ Mobile Header */}
           <div className="mobileheader_top">
             <div className="logodiv">
               <div className="logo" onClick={handleLogoClick}>
@@ -225,20 +219,28 @@ const Header = ({ categories, tagsData }) => {
 
             <div className="headermobile-right flex align-center">
               <div className="toggle" onClick={toggleSidebar}>
-                <span></span><span></span><span></span>
+                <span></span>
+                <span></span>
+                <span></span>
               </div>
 
-              <div className="headerlogo">
-                <img src={logo} alt="" />
-              </div>
+              <Link to="/">
+                <div className="headerlogo">
+                  <img src={logo} alt="" />
+                </div>
+              </Link>
 
               <nav className="menu">
                 <ul>
-                  <li><Link to="/">Home</Link></li>
+                  <li>
+                    <Link to="/">Home</Link>
+                  </li>
                   <Link to="/aboutus">About</Link>
                   <Link to="/contactus">Contact</Link>
                   <li onClick={toggleLoginPopup} style={{ cursor: "pointer" }}>
-                    {user?.full_name ? `Hi, ${user.full_name.split(" ")[0]}` : "Login"}
+                    {user?.full_name
+                      ? `Hi, ${user.full_name.split(" ")[0]}`
+                      : "Login"}
                   </li>
                   <div className="header-wishlist" onClick={handleWishlistClick}>
                     <FaHeart className="wishlisticon" />
@@ -249,11 +251,19 @@ const Header = ({ categories, tagsData }) => {
                 </ul>
               </nav>
 
+              <div className="translate-toggle" onClick={toggleLanguage}>
+                <span className="icon"><CiGlobe /></span>
+                <span className="lang-label">
+                  {currentLang === "en" ? "العربية" : "English"}
+                </span>
+              </div>
 
               <div className="cart" onClick={handlenavigate}>
                 <div className="cart-icon-wrapper">
                   <IoMdCart className="carticon" />
-                  {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                  {cartCount > 0 && (
+                    <span className="cart-badge">{cartCount}</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -267,22 +277,60 @@ const Header = ({ categories, tagsData }) => {
         <div className="sidebar-header">
           <img src={logo} alt="StockYard Logo" className="sidebar-logo" />
         </div>
+
         <ul className="sidebar-menu">
-          <li><FaHome className="sidebar-icon" /><a href="/">Home</a></li>
-          <li onClick={() => navigate("/product?per_page=12")}><FaThLarge className="sidebar-icon" /><span>All Categories</span></li>
-          <li><FaTags className="sidebar-icon" /><a href="/brands">Explore All Brands</a></li>
-          <li><FaTicketAlt className="sidebar-icon" /><a href="/coupons">Coupon Store</a></li>
+          <li>
+            <FaHome className="sidebar-icon" />
+            <Link to="/" onClick={toggleSidebar}>
+              Home
+            </Link>
+          </li>
+          <li onClick={() => navigate("/shop?per_page=12")}>
+            <FaThLarge className="sidebar-icon" />
+            <span>All Categories</span>
+          </li>
+          <li>
+            <FaTags className="sidebar-icon" />
+            <Link to="/brands" onClick={toggleSidebar}>
+              Explore All Brands
+            </Link>
+          </li>
+
+          {categories.length > 0 && (
+            <div className="sidebar-categories">
+              {categories
+                .filter((cat) => cat.image_url) 
+                .map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={generateUrlFromPath({ categoryId: cat.id })}
+                    onClick={toggleSidebar}
+                    className="sidebar-category-item"
+                  >
+                    <img
+                      src={cat.image_url}
+                      alt={cat.title}
+                      className="sidebar-category-img"
+                    />
+                    <span className="sidebar-category-label">{cat.title}</span>
+                  </Link>
+                ))}
+            </div>
+          )}
+
+
         </ul>
       </div>
 
-      {showLoginPopup &&
+      {showLoginPopup && (
         <LoginModal
           onClose={() => setShowLoginPopup(false)}
           onLoginSuccess={(user) => {
             localStorage.setItem("user", JSON.stringify(user));
             setUser(user);
           }}
-        />}
+        />
+      )}
     </div>
   );
 };

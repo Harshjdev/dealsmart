@@ -10,6 +10,9 @@ import { useCart } from "../../Context/CartContext";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { useRef } from "react";
+import { FaCoins } from "react-icons/fa6";
+
 
 const ProductCard = ({
     product,
@@ -20,6 +23,8 @@ const ProductCard = ({
     const { wishlist, toggleWishlist } = useWishlist();
     const { addToCart } = useCart();
     const navigate = useNavigate();
+    const [showActions, setShowActions] = useState(false);
+    const cardRef = useRef(null);
 
     const {
         id,
@@ -32,7 +37,9 @@ const ProductCard = ({
         discount,
         vendor_id,
         product_type,
-        image_url, // 👈 available for brands
+        image_url,
+        gold_price,
+        platinum_price
     } = product;
 
     const isVariableProduct = product_type === "Variable product";
@@ -114,6 +121,8 @@ const ProductCard = ({
         navigate("/checkout");
     };
 
+
+
     const handleNavtoDetail = () => {
         if (isBrand) {
             navigate(`/brand/${product.slug}`); // 👈 brand detail page
@@ -126,6 +135,39 @@ const ProductCard = ({
         }
     };
 
+    const handleCardClick = () => {
+        if (window.innerWidth <= 767) {
+            if (!showActions) {
+                // First tap → show actions
+                setShowActions(true);
+            } else {
+                // Second tap (on same card) → go to details
+                handleNavtoDetail();
+            }
+        } else {
+            // Desktop → normal navigation
+            handleNavtoDetail();
+        }
+    };
+
+    // 👇 Hide actions if tapped outside on mobile
+    useEffect(() => {
+        const handleOutsideClick = (e) => {
+            if (
+                cardRef.current &&
+                !cardRef.current.contains(e.target) &&
+                window.innerWidth <= 767
+            ) {
+                setShowActions(false);
+            }
+        };
+
+        document.addEventListener("click", handleOutsideClick);
+        return () => {
+            document.removeEventListener("click", handleOutsideClick);
+        };
+    }, []);
+
     const truncateText = (text, wordLimit) => {
         if (!text) return "";
         const words = text.split(" ");
@@ -134,7 +176,7 @@ const ProductCard = ({
     };
 
     return (
-        <div className="product-card" onClick={handleNavtoDetail}>
+        <div className="product-card" onClick={handleCardClick}>
             <div className="product-image-container">
                 <div
                     className="product-image-slider"
@@ -194,39 +236,46 @@ const ProductCard = ({
             <div className="product-info">
                 <p className="product-brand">{brand_name}</p>
                 <h3 className="cardp-title">
-                    {truncateText(title || product.title, 6)}
+                    {truncateText(title || product.title, 10)}
                 </h3>
 
                 {!isBrand && (
                     <div className="product-price">
-                        <span className="current-price">
-                            AED {final_price?.toFixed(2)}
-                        </span>
-                        {price && (
-                            <span className="original-price">
-                                AED {price?.toFixed(2)}
-                            </span>
-                        )}
+                        <div className="normalplan">
+                            <div className="price-line final">
+                                <span className="value">AED {final_price?.toFixed(2)}</span>
+                            </div>
+                            {price && (
+                                <span className="original-price">
+                                    AED {price?.toFixed(2)}
+                                </span>
+                            )}
+                        </div>
+
+                        <div className="smartplan">
+                            <div className="price-line gold">
+                                <FaCoins className="goldicon" />
+                                <span className="value">AED {gold_price?.toFixed(2)}</span>
+                            </div>
+
+                            <div className="price-line platinum">
+                                <FaCoins className="platicon" />
+                                <span className="value">AED {platinum_price?.toFixed(2)}</span>
+                            </div>
+                        </div>
+
+
                     </div>
                 )}
-            </div>
-
-            {!isBrand && (
-                <div className="product-actions">
-                    <button
-                        className="buy-now-btn"
-                        onClick={handleBuyNowClick}
-                    >
+                <div className={`product-actions ${showActions ? "visible" : ""}`}>
+                    <button className="buy-now-btn" onClick={handleBuyNowClick}>
                         Buy Now
                     </button>
-                    <button
-                        className="add-to-cart-btn"
-                        onClick={handleAddToCartClick}
-                    >
+                    <button className="add-to-cart-btn" onClick={handleAddToCartClick}>
                         Add to Cart
                     </button>
                 </div>
-            )}
+            </div>
         </div>
     );
 };

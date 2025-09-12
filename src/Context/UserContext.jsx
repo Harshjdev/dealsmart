@@ -5,7 +5,7 @@ export const UserContext = createContext(null);
 export const UserProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-    const [pendingCheckout, setPendingCheckout] = useState(null); 
+    const [pendingCheckout, setPendingCheckout] = useState(null);
 
 
 
@@ -33,7 +33,7 @@ export const UserProvider = ({ children }) => {
             isLoginModalOpen,
             setIsLoginModalOpen,
             pendingCheckout,
-            setPendingCheckout, 
+            setPendingCheckout,
         }}>
             {children}
         </UserContext.Provider>

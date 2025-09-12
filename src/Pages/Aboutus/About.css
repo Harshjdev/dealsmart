@@ -110,10 +110,6 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .about-us-page {
-    padding: 20px 15px;
-  }
-
   .about-us-page h1 {
     font-size: 32px;
   }

@@ -19,6 +19,7 @@ import { TiShoppingCart } from "react-icons/ti";
 import { FaHeart } from "react-icons/fa";
 import { FaLocationDot } from "react-icons/fa6";
 import { useWishlist } from "../../Context/WishListContext";
+import { FaCoins } from "react-icons/fa6";
 
 
 
@@ -395,6 +396,25 @@ const ProductGallery = ({ product,
 
                                     {/* Buttons Section */}
                                     <div className="cart-actions">
+                                        <p className="final-pricecart">
+                                            Price: AED <strong>  {displayedProduct.final_price}{" "}</strong>
+                                        </p>
+                                        <div className="smartplan">
+                                            <p className="gold-price">
+                                                <FaCoins className="goldicon" />
+                                                AED<strong>  {displayedProduct.gold_price}{" "}</strong>
+                                            </p>
+                                            <p className="plat-price">
+                                                <FaCoins className="platicon" />
+                                                AED<strong>  {displayedProduct.gold_price}{" "}</strong>
+                                            </p>
+                                        </div>
+                                        {/* Delivery & Final Price */}
+                                        <div className="product-summary">
+                                            <p className="delivery-info">
+                                                Estimated Delivery in <strong>{deliveryDays} days</strong>
+                                            </p>
+                                        </div>
                                         <div className="quantity-section">
                                             <div className="quantity-controls">
                                                 <button onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}>
@@ -405,15 +425,7 @@ const ProductGallery = ({ product,
                                             </div>
                                         </div>
 
-                                        {/* Delivery & Final Price */}
-                                        <div className="product-summary">
-                                            <p className="delivery-info">
-                                                Estimated Delivery in <strong>{deliveryDays} days</strong>
-                                            </p>
-                                            <p className="final-price">
-                                                Final Price:AED <strong>  {displayedProduct.final_price}{" "}</strong>
-                                            </p>
-                                        </div>
+
 
                                         <div className="cartbtns">
                                             <button
@@ -535,9 +547,13 @@ const ProductGallery = ({ product,
                         {longDescription && (
                             <div className="long-description-section">
                                 <h2 className="section-title">Product Description</h2>
-                                <p className="long-description-text">{longDescription}</p>
+                                <div
+                                    className="long-description-text"
+                                    dangerouslySetInnerHTML={{ __html: longDescription }}
+                                />
                             </div>
                         )}
+
                         {/* <div className="reviews-section">
                             <h2 className="section-title">⭐ Reviews & Ratings</h2>
                             <div className="average-rating">

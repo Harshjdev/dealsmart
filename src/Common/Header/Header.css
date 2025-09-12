@@ -192,12 +192,12 @@ ul {
 
 
 .header-right {
-    width: 86%;
+    width: 80%;
 }
 
 
 .logodiv {
-    width: 14%;
+    width: 20%;
 }
 
 .logo {
@@ -276,7 +276,7 @@ ul {
 #filter_users {
     border: none;
     outline: none;
-    padding: 9px 25PC;
+    padding: 9px 28pc;
     padding-left: 10px;
     line-height: 1.5;
     font-size: 16px;
@@ -299,7 +299,7 @@ ul {
 
 .search-input-wrapper {
     display: flex;
-    border: 1px solid #3065CB;
+    border: 1px solid black;
     border-radius: 20px;
 }
 
@@ -334,21 +334,48 @@ ul {
 }
 
 /* Sidebar Styles */
+/* Mobile sidebar */
+
 .mobile-sidebar {
     position: fixed;
     top: 0;
-    right: -360px;
-    width: 250px;
-    height: 100%;
-    background: #fff;
-    z-index: 1001;
-    transition: right 0.3s ease-in-out;
-    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
-    padding: 30px 20px;
+    left: -300px;
+    /* hidden by default */
+    width: 300px;
+    height: 100vh;
+    /* full viewport height */
+    background-color: #fff;
+    z-index: 1000;
+    transition: left 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    /* <-- makes entire sidebar scrollable */
 }
 
+/* When sidebar is open */
 .mobile-sidebar.open {
     left: 0;
+}
+
+
+/* Optional: nice scrollbar */
+.mobile-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.mobile-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.mobile-sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.3);
+    border-radius: 3px;
+}
+
+
+.sidebar-header {
+    padding: 5px 20px;
 }
 
 .sidebar-menu {
@@ -364,27 +391,63 @@ ul {
     cursor: pointer;
     transition: background 0.2s ease;
     border-bottom: 1px solid #e0e0e0;
-    /* Thin gray border */
 }
 
 .sidebar-menu li:last-child {
     border-bottom: none;
-    /* Remove border from last item */
 }
 
 .sidebar-menu a {
-    text-decoration: none;
-    font-weight: 600;
-    color: #333;
-    padding: 0px 10px;
+    display: flex;
+    align-items: center;
+    padding: 12px 12px;
+    cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 .sidebar-menu span {
     text-decoration: none;
-    font-weight: 600;
     color: #333;
     padding: 0px 10px;
 }
+
+.sidebar-link {
+    text-decoration: none;
+    font-weight: 600;
+    color: #333;
+    padding: 0px 10px;
+    cursor: pointer;
+}
+
+.sidebar-categories {
+    padding-bottom: 60px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-category-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    text-decoration: none;
+    color: #333;
+}
+
+.sidebar-category-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 47%;
+    margin-right: 10px;
+}
+
+.sidebar-category-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+
+
 
 
 
@@ -435,6 +498,32 @@ ul {
 .headertop {
     display: flex;
 }
+
+.translate-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    margin-left: 15px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #f0c14b;
+    transition: background 0.2s;
+}
+
+.translate-toggle:hover {
+    transform: scale(1.02);
+}
+
+.translate-toggle .icon {
+    font-size: 18px;
+}
+
+.translate-toggle .lang-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
 
 
 

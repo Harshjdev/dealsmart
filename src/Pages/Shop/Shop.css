@@ -1,90 +1,123 @@
 .shopcontainer {
+    width: 99%;
     display: flex;
-    gap: 20px;
-    padding: 20px;
-    align-items: flex-start;
+    padding: 20px 0px;
 }
 
+.filters-container {
+    width: 20%;
+    padding: 0px 10px;
+}
 
-/* Filter Section */
+/* Desktop filter section */
 .filtersec {
+    border: 1px solid #eee;
+    padding: 0px 10px;
+    border-radius: 6px;
+}
 
-    width: 15%;
-    background-color: #fff;
-    padding: 20px;
+.filtersec h4 {
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+/* Mobile button */
+.filter-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.filter-btn {
+    padding: 6px 14px;
+    margin: 0px 15px;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    background: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.filter-btn:hover {
+    background: #f2f2f2;
+}
+
+/* Modal Overlay (mobile only) */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-box {
+    background: #fff;
     border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-    height: fit-content;
+    padding: 20px;
+    width: 80%;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
-.filtersec h3 {
-    font-size: 1.5rem;
-    margin-bottom: 1rem;
-    color: #333;
-    border-bottom: 2px solid #f0f0f0;
-    padding-bottom: 0.5rem;
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    border: none;
+    background: transparent;
+    font-size: 18px;
+    cursor: pointer;
+    color: #666;
 }
 
-/* Filter Group */
-.filter-group {
-    margin-bottom: 1.5rem;
+.modal-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
 }
 
-.filter-group h4 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 0.8rem;
-    color: #555;
-}
-
-/* List Styling */
-.filter-group ul {
+.brand-list {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
-.filter-group ul li {
-    margin-bottom: 0.6rem;
-    gap: 0.5rem;
+.brand-list li {
+    margin-bottom: 8px;
+    font-size: 14px;
 }
 
-.filter-group input[type="checkbox"],
-.filter-group input[type="radio"] {
-    accent-color: #4f46e5;
-    /* Modern purple accent */
-    width: 18px;
-    height: 18px;
+.brand-list input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+.modal-actions {
+    margin-top: 20px;
+    text-align: right;
+}
+
+.apply-btn {
+    background: #007bff;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 14px;
     cursor: pointer;
 }
 
-.filter-group label {
-    font-size: 0.95rem;
-    color: #444;
-    cursor: pointer;
-    transition: color 0.2s;
+.apply-btn:hover {
+    background: #0056b3;
 }
 
-.filter-group label:hover {
-    color: #4f46e5;
-}
-
-
-.filtersec::-webkit-scrollbar {
-    width: 6px;
-}
-
-.filtersec::-webkit-scrollbar-thumb {
-    background-color: #d1d5db;
-    border-radius: 3px;
-}
-
-.filtersec::-webkit-scrollbar-track {
-    background: transparent;
-}
 
 .productsec.grid-layout {
-    width: 90%;
+    width: 80%;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
@@ -108,7 +141,6 @@
     flex-direction: column;
     transition: all 0.2s ease;
     position: relative;
-    padding: 15px;
 }
 
 /* .product-card:hover {
@@ -135,29 +167,25 @@
 }
 
 .page-btn:hover {
-    background: #007bff;
-    color: #fff;
+    background: #f0c14b;
+    color: black;
 }
 
 .page-btn.active {
-    background: #007bff;
-    color: #fff;
+    background: #f0c14b;
+    color: black;
     font-weight: bold;
-    border-color: #007bff;
 }
 
 /* Existing CSS */
 
-/* Modern Minimalist Price Slider */
 .range-slider-container {
     position: relative;
     width: 100%;
     height: 30px;
-    /* Slightly taller for better thumb interaction */
     margin-bottom: 20px;
 }
 
-/* Hide default range input styles and allow custom styling */
 .range-slider-container input[type="range"] {
     -webkit-appearance: none;
     -moz-appearance: none;
@@ -286,4 +314,50 @@
     margin-top: 8px;
     font-size: 14px;
     color: #666;
+}
+
+@media (max-width: 767px) {
+    .shopcontainer {
+        display: block;
+        padding: 0px;
+    }
+
+    .filtersec {
+        width: 90%;
+        padding: 20px;
+    }
+
+    .productsec.grid-layout {
+        display: flex;
+        flex-direction: column;
+        width: 84%;
+        padding: 10px 30px;
+    }
+
+    .no-products {
+        width: 350px;
+        padding: 0px;
+        margin: 20px 0px;
+    }
+
+    .filters-container {
+        width: 80%;
+    }
+
+    .filter-group h4 {
+        margin: 10px 20px;
+    }
+
+    .range-slider-container {
+        position: relative;
+        width: 100%;
+        height: 30px;
+        margin-bottom: 20px;
+        margin: 0px 20px;
+    }
+
+    .sliderprice {
+        margin: 1 0px 20px;
+    }
+
 }

@@ -30,6 +30,7 @@
 
 /* Base Style */
 .category-item {
+    border: 2px solid #f0c14b;
     width: 120px;
     height: 120px;
     border-radius: 50%;

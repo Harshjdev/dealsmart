@@ -77,8 +77,7 @@
 }
 
 .empty-wishlist-button {
-    background-color: #007bff;
-    /* A primary action color */
+    background-color: #f0c14b;
     color: white;
     padding: 14px 30px;
     border: none;

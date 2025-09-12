@@ -38,12 +38,12 @@
 .footer-section ul li {
     margin-bottom: 10px;
     line-height: 1.3;
-    color: white;
+    color: #f0c14b;
     cursor: pointer;
 }
 
 .footer-section ul li:hover {
-    color: white;
+    color: #f0c14b;
 }
 
 /* Contact Us Section */
@@ -146,6 +146,17 @@
 .footerlogo {
     width: 100px;
     display: flex;
+}
+
+.copyright p {
+    color: #f0c14b;
+}
+
+.flwus {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #f0c14b;
 }
 
 /* Responsive adjustments */

@@ -44,7 +44,7 @@ const ProductCard = ({
 
     const isVariableProduct = product_type === "Variable product";
 
-    // ✅ Use brand image_url when it's a brand card
+    
     const allImages = isBrand
         ? [image_url].filter(Boolean)
         : [feature_image_url, ...gallery_images].filter(Boolean);
@@ -54,12 +54,12 @@ const ProductCard = ({
     );
     const [isTransitioning, setIsTransitioning] = useState(false);
 
-    // ✅ Only extend images for product slider
+    
     const extendedImages = isBrand
         ? allImages
         : [allImages[allImages.length - 1], ...allImages, allImages[0]];
 
-    // ✅ Reset on product change
+    
     useEffect(() => {
         setCurrentImageIndex(isBrand ? 0 : 1);
     }, [id, isBrand]);
@@ -125,7 +125,7 @@ const ProductCard = ({
 
     const handleNavtoDetail = () => {
         if (isBrand) {
-            navigate(`/brand/${product.slug}`); // 👈 brand detail page
+            navigate(`/brand/${product.slug}`); 
         } else if (id && vendor_id) {
             navigate(
                 `/product-details?product_id=${id}&vendor_id=${vendor_id}`
@@ -138,19 +138,19 @@ const ProductCard = ({
     const handleCardClick = () => {
         if (window.innerWidth <= 767) {
             if (!showActions) {
-                // First tap → show actions
+                
                 setShowActions(true);
             } else {
-                // Second tap (on same card) → go to details
+                
                 handleNavtoDetail();
             }
         } else {
-            // Desktop → normal navigation
+            
             handleNavtoDetail();
         }
     };
 
-    // 👇 Hide actions if tapped outside on mobile
+    
     useEffect(() => {
         const handleOutsideClick = (e) => {
             if (
@@ -252,7 +252,7 @@ const ProductCard = ({
                             )}
                         </div>
 
-                        <div className="smartplan">
+                        {/* <div className="smartplan">
                             <div className="price-line gold">
                                 <FaCoins className="goldicon" />
                                 <span className="value">AED {gold_price?.toFixed(2)}</span>
@@ -262,7 +262,7 @@ const ProductCard = ({
                                 <FaCoins className="platicon" />
                                 <span className="value">AED {platinum_price?.toFixed(2)}</span>
                             </div>
-                        </div>
+                        </div> */}
 
 
                     </div>

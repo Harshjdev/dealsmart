@@ -102,12 +102,17 @@ export const CartProvider = ({ children }) => {
   const addToCart = (product) => {
     let newCartItems;
     setCartItems((prevItems) => {
-      const exists = prevItems.find((item) => item.id === product.id);
+      const exists = prevItems.find(
+        (item) =>
+          item.id === product.id &&
+          JSON.stringify(item.selectedVariantInfo || {}) ===
+          JSON.stringify(product.selectedVariantInfo || {})
+      );
       const incomingQty = product.quantity || 1;
 
       if (exists) {
         newCartItems = prevItems.map((item) =>
-          item.id === product.id
+          item === exists
             ? { ...item, quantity: item.quantity + incomingQty }
             : item
         );
@@ -116,9 +121,10 @@ export const CartProvider = ({ children }) => {
       }
 
       syncCartWithServer(newCartItems);
-      return newCartItems; 
+      return newCartItems;
     });
   };
+
 
   const removeFromCart = (id) => {
     const newCartItems = cartItems.filter((item) => item.id !== id);

@@ -180,10 +180,17 @@ const ProductGallery = ({ product,
         navigate("/checkout", { state: { buyNowProduct } });
     };
 
-    const handleAddToCart = () => {
-        const summaryToUse = dynamicVariantSummary || initialVariantSummary;
+    const handleAddToCart = (e) => {
+        e.stopPropagation(); // prevent parent click handlers
+        const summaryToUse = dynamicVariantSummary || initialVariantSummary || [];
         const selectedVariantInfo = {};
-        const currentSelections = JSON.parse(displayedProduct.varientData || '{}');
+
+        let currentSelections = {};
+        try {
+            currentSelections = JSON.parse(displayedProduct.varientData || '{}');
+        } catch (err) {
+            console.error("Invalid variant data:", displayedProduct.varientData);
+        }
 
         for (const [code, value] of Object.entries(currentSelections)) {
             const variantDetail = summaryToUse.find(summary => summary.code === code);
@@ -192,10 +199,12 @@ const ProductGallery = ({ product,
             }
         }
 
-        const productForCart = { ...displayedProduct, quantity, selectedVariantInfo };
+        const productForCart = { ...displayedProduct, quantity: quantity || 1, selectedVariantInfo };
         addToCart(productForCart);
-        toast.success(`${displayedProduct.title.slice(0, 40)} added to cart!`);
+
+        toast.success(`${displayedProduct.title?.slice(0, 40) || "Product"} added to cart!`);
     };
+
     const sliderRef = useRef(null);
     const scrollUp = () => {
         if (sliderRef.current) {
@@ -399,7 +408,7 @@ const ProductGallery = ({ product,
                                         <p className="final-pricecart">
                                             Price: AED <strong>  {displayedProduct.final_price}{" "}</strong>
                                         </p>
-                                        <div className="smartplan">
+                                        {/* <div className="smartplan">
                                             <p className="gold-price">
                                                 <FaCoins className="goldicon" />
                                                 AED<strong>  {displayedProduct.gold_price}{" "}</strong>
@@ -408,7 +417,8 @@ const ProductGallery = ({ product,
                                                 <FaCoins className="platicon" />
                                                 AED<strong>  {displayedProduct.gold_price}{" "}</strong>
                                             </p>
-                                        </div>
+                                        </div> */}
+
                                         {/* Delivery & Final Price */}
                                         <div className="product-summary">
                                             <p className="delivery-info">
@@ -429,18 +439,6 @@ const ProductGallery = ({ product,
 
                                         <div className="cartbtns">
                                             <button
-                                                className="buy-now-btn"
-                                                onClick={handleBuyNow}
-                                                disabled={!isVariantSelectionComplete}
-                                                title={
-                                                    !isVariantSelectionComplete
-                                                        ? "Please select all product options first"
-                                                        : "Buy Now"
-                                                }
-                                            >
-                                                BUY NOW
-                                            </button>
-                                            <button
                                                 className="add-to-cart-btn"
                                                 onClick={handleAddToCart}
                                                 disabled={!isVariantSelectionComplete}
@@ -452,6 +450,18 @@ const ProductGallery = ({ product,
                                             >
                                                 <TiShoppingCart />
                                                 Add to Cart
+                                            </button>
+                                            <button
+                                                className="buy-now-btn"
+                                                onClick={handleBuyNow}
+                                                disabled={!isVariantSelectionComplete}
+                                                title={
+                                                    !isVariantSelectionComplete
+                                                        ? "Please select all product options first"
+                                                        : "Buy Now"
+                                                }
+                                            >
+                                                BUY NOW
                                             </button>
                                         </div>
                                     </div>

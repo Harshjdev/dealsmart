@@ -201,6 +201,7 @@ ul {
 }
 
 .logo {
+    cursor: pointer;
     margin-left: 50px;
     width: 100px;
 }
@@ -299,7 +300,7 @@ ul {
 
 .search-input-wrapper {
     display: flex;
-    border: 1px solid black;
+    border: 2px solid #f0c14b;
     border-radius: 20px;
 }
 

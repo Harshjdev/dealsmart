@@ -39,35 +39,40 @@ export const getheadline = ({ body }) =>
     uriEndPoint: allApi.headline.v1,
     body,
   });
-export const getProducts = ({
-  page = 1,
-  per_page,
-  category_id,
-  sub_category_id,
-  child_category_id,
-  search,
-  brand_id,
-  tag,
-  min_price, // NEW
-  max_price, // NEW
-}) => {
+// In your AllApi.js (or wherever getProducts is defined)
+
+export const getProducts = (params) => {
+  // Accept a single params object
   const query: { [key: string]: any } = {
-    page,
-    per_page,
+    page: params.page || 1, // Default to 1 if not provided
+    per_page: params.per_page,
   };
 
-  if (category_id && category_id !== "null") query.category_id = category_id;
-  if (sub_category_id && sub_category_id !== "null")
-    query.sub_category_id = sub_category_id;
-  if (child_category_id && child_category_id !== "null")
-    query.child_category_id = child_category_id;
-  if (search) query.search = search;
-  if (brand_id) query.brand_id = brand_id;
-  if (tag) query.tag = tag;
+  // Explicitly defined static filters
+  if (params.category_id && params.category_id !== "null")
+    query.category_id = params.category_id;
+  if (params.sub_category_id && params.sub_category_id !== "null")
+    query.sub_category_id = params.sub_category_id;
+  if (params.child_category_id && params.child_category_id !== "null")
+    query.child_category_id = params.child_category_id;
+  if (params.search) query.search = params.search;
+  if (params.brand_id) query.brand_id = params.brand_id;
+  if (params.tag) query.tag = params.tag;
+  if (params.rating) query.rating = params.rating; // Make sure to add rating here
 
   // Add min and max prices
-  if (min_price !== undefined) query.min = min_price;
-  if (max_price !== undefined) query.max = max_price;
+  if (params.min_price !== undefined) query.min_price = params.min_price; // Renamed to min_price for consistency
+  if (params.max_price !== undefined) query.max_price = params.max_price; // Renamed to max_price for consistency
+
+  // ✅ Spread all other parameters, which will include your searchvariant[]
+  // This will ensure any key-value pair in params that isn't explicitly handled above
+  // (like searchvariant[color_2871]) gets added to the query.
+  Object.keys(params).forEach((key) => {
+    if (!query.hasOwnProperty(key)) {
+      // Avoid overwriting explicitly set keys
+      query[key] = params[key];
+    }
+  });
 
   return callApi({
     uriEndPoint: allApi.getProducts.v1,

@@ -1,19 +1,15 @@
 import "./Footer.css";
 import mastercard from "../../assets/card-mastercard.svg";
 import visa from "../../assets/card-visa.svg";
-import { MdOutlineEmail } from "react-icons/md";
-import { IoCall } from "react-icons/io5";
 import facebook from "../../assets/facebook.svg";
 import twitter from "../../assets/tweeter.svg";
 import linkedin from "../../assets/linkedin.svg";
-import { FaLocationDot } from "react-icons/fa6";
-import { CiGlobe } from "react-icons/ci";
 import logo from "../../../public/logo.png";
 import tabby from "../../assets/tabby.webp";
 import tamara from "../../assets/tamara.webp";
-import etihad from "../../assets/etihad.webp";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import applepay from "../../assets/applepay.svg"
 
 export default function Footer() {
   const { t, i18n } = useTranslation();
@@ -67,6 +63,7 @@ export default function Footer() {
           <ul>
             <li><Link to="/contactus">{t("contactUs")}</Link></li>
             <li>{t("faqs")}</li>
+            <li><Link to="/aboutus">About Us</Link></li>
           </ul>
         </div>
 
@@ -100,10 +97,19 @@ export default function Footer() {
             <img src={visa} alt="visa" />
             <img src={tabby} alt="tabby" />
             <img src={tamara} alt="tamara" />
-            <img src={etihad} alt="etihad" />
+            <img src={applepay} alt="etihad" />
+          </div>
+        </div>
+        <div className="follow-us">
+          <h4 className="flwus">Follow Us </h4>
+          <div className="social-icons">
+            <span><img src={facebook} alt="facebook" /></span>
+            <span><img src={twitter} alt="twitter" /></span>
+            <span><img src={linkedin} alt="linkedin" /></span>
           </div>
         </div>
       </div>
+
 
       {/* Bottom */}
       <div className="footer-bottom">
@@ -114,6 +120,7 @@ export default function Footer() {
           <p>{t("copyright")}</p>
         </div>
       </div>
+
     </footer>
   );
 }

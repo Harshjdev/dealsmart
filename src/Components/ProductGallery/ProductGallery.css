@@ -77,9 +77,8 @@
 
 .final-price {
     font-size: 2rem;
-    font-weight: 900;
+    font-weight: 700;
     color: #16a34a;
-    /* green */
 }
 
 .product-summary {
@@ -113,7 +112,7 @@
 /* Style for the color option container */
 .color-option {
     cursor: pointer;
-    border: 2px solid #eee;
+    border: 2px solid #f0c14b;
     border-radius: 8px;
     padding: 8px;
     display: flex;
@@ -122,7 +121,6 @@
     gap: 8px;
     transition: border-color 0.3s ease;
     min-width: 100px;
-    /* Adjust as needed */
 }
 
 /* Image within the color option */
@@ -155,9 +153,7 @@
     filter: grayscale(1);
 }
 
-.color-option:not(.disabled):hover {
-    border-color: #aaa;
-}
+
 
 .variant-option-button {
     padding: 6px 14px;
@@ -174,8 +170,8 @@
 }
 
 .variant-option-button.active {
-    border-color: #007bff;
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    border-color: #ffee00;
+    box-shadow: 0 0 5px rgba(251, 255, 0, 0.904);
 }
 
 
@@ -676,7 +672,7 @@
 
 .specifications-container {
     background-color: #fdfdfd;
-    padding: 24px;
+    padding: 24px 0px;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -713,11 +709,11 @@
 }
 
 .spec-table th {
-    background-color: #f1f5f9;
+    background-color: #f0c14b;
     text-align: left;
     width: 35%;
     font-weight: 500;
-    color: #2d3748;
+    color: #000000;
 }
 
 .spec-table td {

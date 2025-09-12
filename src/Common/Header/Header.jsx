@@ -12,6 +12,7 @@ import logo from "../../../public/logo.png";
 import { FaHeart } from "react-icons/fa";
 import { useWishlist } from "../../Context/WishListContext";
 import { CiGlobe } from "react-icons/ci";
+import { useLocation } from "react-router-dom";
 
 
 const Header = ({ categories, tagsData }) => {
@@ -26,6 +27,8 @@ const Header = ({ categories, tagsData }) => {
   const [showLoginPopup, setShowLoginPopup] = useState(false);
   const [activeCategory, setActiveCategory] = useState(null);
   const [currentLang, setCurrentLang] = useState("en");
+  const location = useLocation();
+  const [searchValue, setSearchValue] = useState(searchQuery);
 
   const handleSearchFocus = () => setShowPopup(true);
 
@@ -46,6 +49,12 @@ const Header = ({ categories, tagsData }) => {
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (location.pathname === "/") {
+      setSearchValue("");
+      setSearchValue(searchQuery);
+    }
+  }, [location, searchQuery]);
   const toggleLanguage = () => {
     const newLang = currentLang === "en" ? "ar" : "en";
     const select = document.querySelector(".goog-te-combo");
@@ -146,7 +155,8 @@ const Header = ({ categories, tagsData }) => {
                         type="text"
                         placeholder="Search for products..."
                         onFocus={handleSearchFocus}
-                        defaultValue={searchQuery}
+                        value={searchValue}
+                        onChange={(e) => setSearchValue(e.target.value)}
                       />
                     </div>
                     <div className="searchbtn">
@@ -299,7 +309,7 @@ const Header = ({ categories, tagsData }) => {
           {categories.length > 0 && (
             <div className="sidebar-categories">
               {categories
-                .filter((cat) => cat.image_url) 
+                .filter((cat) => cat.image_url)
                 .map((cat) => (
                   <Link
                     key={cat.id}

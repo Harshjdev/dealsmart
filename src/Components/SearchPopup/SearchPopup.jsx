@@ -11,7 +11,7 @@ const SearchPopup = ({ tagsData, categories, onClose }) => {
         setRecentSearches(saved);
     }, []);
     const clearSearches = (e) => {
-        e.stopPropagation(); 
+        e.stopPropagation();
         localStorage.removeItem("recentSearches");
         setRecentSearches([]);
         setSearchTerm("");

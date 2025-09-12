@@ -1,160 +1,205 @@
-/* --- GLOBAL --- */
+/* Container */
 .plans-container {
-    margin: auto;
-    padding: 2rem;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    color: #222;
+    background: #ffffff;
+    color: #111111;
+    min-height: 100vh;
+    padding: 48px 20px;
+    font-family: "Inter", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
 }
 
+/* Headings */
 .title {
-    text-align: center;
-    font-size: 2.4rem;
-    border-radius: 12px;
+    width: 100%;
+    max-width: 1100px;
+    font-size: 1.8rem;
     font-weight: 700;
-    margin-bottom: 1rem;
-    background: linear-gradient(90deg, #007bff, #00d4ff);
-    -webkit-text-fill-color: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #111111;
+    margin: 0;
 }
 
-.intro,
+.title svg {
+    color: #f0c14b;
+}
+
+.intro {
+    width: 100%;
+    max-width: 1100px;
+    font-size: 1rem;
+    color: #555555;
+    line-height: 1.6;
+    margin: 0;
+}
+
 .subtitle {
-    text-align: center;
-    margin-bottom: 2rem;
-    color: #555;
+    width: 100%;
+    max-width: 1100px;
     font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+    color: #111111;
 }
 
-/* --- PLAN CARDS --- */
+/* Plans */
 .plan {
-    border-radius: 16px;
-    padding: 2rem;
-    margin-bottom: 2.5rem;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: #fff;
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: 1100px;
+    transition: transform 200ms ease, box-shadow 200ms ease;
 }
 
 .plan:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
-}
-
-.plan.gold {
-    border-top: 6px solid #f8b400;
-    background: linear-gradient(135deg, #fff8e1, #fffbea);
-}
-
-.plan.platinum {
-    border-top: 6px solid #00bcd4;
-    background: linear-gradient(135deg, #f0fcff, #f8feff);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
 }
 
 .plan h3 {
-    margin-bottom: 0.8rem;
-    font-size: 1.6rem;
-    font-weight: 700;
     display: flex;
     align-items: center;
     gap: 10px;
-    color: #111;
-}
-
-.plan .price {
-    font-weight: bold;
+    margin: 0 0 10px 0;
     font-size: 1.2rem;
-    color: #007bff;
-    margin-bottom: 1rem;
+    font-weight: 700;
 }
 
-.plan .description {
-    margin-bottom: 1rem;
-    color: #444;
+.plan h3 svg {
+    color: #f0c14b;
+}
+
+.price {
+    color: #f0c14b;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.description {
+    margin: 0 0 16px 0;
+    color: #555555;
+    font-size: 0.95rem;
 }
 
 .plan ul {
-    margin-left: 1rem;
-    line-height: 1.8;
-    color: #333;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
 }
 
-.plan ul li {
-    margin-bottom: 0.5rem;
+.plan li {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 1rem;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #fafafa;
+    border: 1px solid #eaeaea;
+    font-size: 0.95rem;
 }
 
-/* --- PERKS & WHY --- */
+.plan li svg,
+.plan li> :first-child {
+    color: #f0c14b;
+    flex-shrink: 0;
+}
+
+/* Special cards */
+.plan.gold {
+    border-left: 4px solid #f0c14b;
+}
+
+.plan.platinum {
+    border-left: 4px solid #111111;
+}
+
+/* Perks & Why */
 .perks,
 .why {
-    margin-top: 2rem;
-    padding: 2rem;
-    border-radius: 16px;
+    width: 100%;
+    max-width: 1100px;
     background: #fff;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    border: 1px solid #eaeaea;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
 .perks h3,
 .why h3 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
     display: flex;
     align-items: center;
     gap: 8px;
+    margin: 0 0 12px 0;
+    font-weight: 700;
 }
 
-.perks ul li {
+.perks ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.perks li {
     display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 0.6rem;
+    gap: 10px;
+    font-size: 0.95rem;
+    color: #555555;
 }
 
-/* --- BUTTON --- */
+.perks li svg {
+    color: #f0c14b;
+}
+
+.why p {
+    margin: 0 0 16px 0;
+    color: #555555;
+    line-height: 1.5;
+}
+
+/* CTA Button */
 .join-btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
     gap: 10px;
-    margin: 1.5rem auto 0;
-    padding: 0.9rem 2rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    background: linear-gradient(90deg, #007bff, #00d4ff);
-    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #f0c14b;
+    color: #000;
+    font-weight: 700;
+    font-size: 1rem;
     border: none;
-    border-radius: 50px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 6px 14px rgba(0, 123, 255, 0.3);
+    transition: background 200ms ease, transform 200ms ease;
 }
 
 .join-btn:hover {
-    background: linear-gradient(90deg, #0056b3, #0093c9);
-    box-shadow: 0 8px 18px rgba(0, 123, 255, 0.45);
-    transform: translateY(-3px);
+    transform: translateY(-2px);
 }
 
-/* --- RESPONSIVE --- */
+.join-btn svg {
+    font-size: 1.1rem;
+}
+
+/* Responsive */
 @media (max-width: 768px) {
-    .plans-container {
-        padding: 1rem;
-    }
-
     .title {
-        font-size: 2rem;
-    }
-
-    .plan {
-        padding: 1.5rem;
-    }
-
-    .plan h3 {
         font-size: 1.4rem;
     }
 
-    .join-btn {
-        width: 100%;
+    .plan {
+        padding: 18px;
     }
 }

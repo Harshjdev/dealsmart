@@ -193,20 +193,25 @@
 }
 
 .promo-code button {
-    background: #ffa500;
+    background: #000000;
     border: none;
     padding: 10px 14px;
-    color: #fff;
+    color: #f0c14b;
     border-radius: 6px;
     cursor: pointer;
+}
+
+.promo-code button:hover {
+    background-color: #f0c14b;
+    color: #000000;
 }
 
 .checkout-btn {
     width: 100%;
     padding: 14px;
-    background: #28a745;
+    background: #f0c14b;
     border: none;
-    color: #fff;
+    color: #000000;
     font-weight: 600;
     font-size: 16px;
     border-radius: 8px;
@@ -215,7 +220,8 @@
 }
 
 .checkout-btn:hover {
-    background: #218838;
+    background: #000000;
+    color: #f0c14b;
 }
 
 .item-details-div {

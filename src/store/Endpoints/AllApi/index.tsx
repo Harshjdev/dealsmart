@@ -185,4 +185,11 @@ export const allApi = {
       uri: "/brand-product",
     },
   },
+  newarrival: {
+    v1: {
+      ...defaults.methods.GET,
+      ...defaults.versions.v1,
+      uri: "/new-arrival",
+    },
+  },
 };

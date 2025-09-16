@@ -12,7 +12,8 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { useRef } from "react";
 import { FaCoins } from "react-icons/fa6";
-
+import { useContext } from "react";
+import { UserContext } from "../../Context/UserContext";
 
 const ProductCard = ({
     product,
@@ -25,6 +26,7 @@ const ProductCard = ({
     const navigate = useNavigate();
     const [showActions, setShowActions] = useState(false);
     const cardRef = useRef(null);
+    const { user, setIsLoginModalOpen } = useContext(UserContext);
 
     const {
         id,
@@ -44,7 +46,7 @@ const ProductCard = ({
 
     const isVariableProduct = product_type === "Variable product";
 
-    
+    // ✅ Use brand image_url when it's a brand card
     const allImages = isBrand
         ? [image_url].filter(Boolean)
         : [feature_image_url, ...gallery_images].filter(Boolean);
@@ -54,12 +56,12 @@ const ProductCard = ({
     );
     const [isTransitioning, setIsTransitioning] = useState(false);
 
-    
+    // ✅ Only extend images for product slider
     const extendedImages = isBrand
         ? allImages
         : [allImages[allImages.length - 1], ...allImages, allImages[0]];
 
-    
+    // ✅ Reset on product change
     useEffect(() => {
         setCurrentImageIndex(isBrand ? 0 : 1);
     }, [id, isBrand]);
@@ -117,6 +119,11 @@ const ProductCard = ({
 
     const handleBuyNowClick = (e) => {
         e.stopPropagation();
+        if (!user) {
+            setIsLoginModalOpen(true); // open modal at page level
+            toast.info("Please log in to proceed with checkout");
+            return;
+        }
         handleAddToCartClick(e);
         navigate("/checkout");
     };
@@ -125,7 +132,7 @@ const ProductCard = ({
 
     const handleNavtoDetail = () => {
         if (isBrand) {
-            navigate(`/brand/${product.slug}`); 
+            navigate(`/brand/${product.slug}`); // 👈 brand detail page
         } else if (id && vendor_id) {
             navigate(
                 `/product-details?product_id=${id}&vendor_id=${vendor_id}`
@@ -138,19 +145,19 @@ const ProductCard = ({
     const handleCardClick = () => {
         if (window.innerWidth <= 767) {
             if (!showActions) {
-                
+                // First tap → show actions
                 setShowActions(true);
             } else {
-                
+                // Second tap (on same card) → go to details
                 handleNavtoDetail();
             }
         } else {
-            
+            // Desktop → normal navigation
             handleNavtoDetail();
         }
     };
 
-    
+    // 👇 Hide actions if tapped outside on mobile
     useEffect(() => {
         const handleOutsideClick = (e) => {
             if (

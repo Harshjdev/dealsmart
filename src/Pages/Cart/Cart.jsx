@@ -248,12 +248,11 @@ const Cart = () => {
                     <h3>Payment Summary</h3>
                     <p>Your cart contains {cartItems.length} {cartItems.length === 1 ? "product" : "products"}</p>
                     <div className="summary-prices">
-                        <div><span>Subtotal</span><span>AED{subtotal.toFixed(2)}</span></div>
-                        <div><span>GST</span><span>AED{gstAmount.toFixed(2)}</span></div>
+                        <div><span>Subtotal</span><span>AED {subtotal.toFixed(2)}</span></div>
                         <div><span>Shipping</span><span>Free</span></div>
                         <div className="total" style={{ display: "flex", justifyContent: "space-between" }}>
                             <span>Total</span>
-                            <span>AED{discountedTotal.toFixed(2)}</span>
+                            <span className="discounted-total">AED {discountedTotal.toFixed(2)}</span>
                         </div>
                         {discount > 0 && (
                             <div style={{ fontSize: "0.85rem", color: "green", marginTop: "4px" }}>

@@ -219,3 +219,8 @@ export const brandProduct = ({ brand_id, body }) =>
     query: { brand_id },
     body,
   });
+export const newarrival = ({ body }) =>
+  callApi({
+    uriEndPoint: allApi.newarrival.v1,
+    body,
+  });

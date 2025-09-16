@@ -7,8 +7,6 @@ export const UserProvider = ({ children }) => {
     const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
     const [pendingCheckout, setPendingCheckout] = useState(null);
 
-
-
     useEffect(() => {
         const storedUser = localStorage.getItem("user");
         if (storedUser) {

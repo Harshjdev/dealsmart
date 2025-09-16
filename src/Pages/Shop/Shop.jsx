@@ -8,7 +8,8 @@ import { FaChevronDown } from "react-icons/fa";
 import { FaChevronUp } from "react-icons/fa";
 import { useMemo } from "react";
 import "./Shop.css";
-
+import Breadcrumb from "../../Components/BreadCrumb/BreadCrumb";
+import { getBreadcrumb } from "../../store/Services/AllApi";
 const Shop = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [products, setProducts] = useState([]);
@@ -36,10 +37,13 @@ const Shop = () => {
     const [maxPriceValue, setMaxPriceValue] = useState(10000);
     const [localPriceRange, setLocalPriceRange] = useState([0, 2000]);
     const isInitialMount = useRef(true);
-    const [openFilter, setOpenFilter] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
     const [openFilterGroups, setOpenFilterGroups] = useState({});
     const searchQuery = searchParams.get("search") || "";
+    const [activeFilterType, setActiveFilterType] = useState(null);
+    const [breadcrumbData, setBreadcrumbData] = useState([]);
+
+
 
 
 
@@ -50,6 +54,28 @@ const Shop = () => {
         return () => window.removeEventListener("resize", handleResize);
     }, []);
 
+    useEffect(() => {
+        const fetchBreadcrumb = async () => {
+            const params = {
+                product_id: searchParams.get("product_id"),
+                category_id: searchParams.get("category_id"),
+                sub_category_id: searchParams.get("sub_category_id"),
+                child_category_id: searchParams.get("child_category_id"),
+            };
+            if (Object.values(params).every((p) => !p)) return;
+
+            try {
+                const res = await getBreadcrumb(params);
+                if (res?.status && Array.isArray(res?.breadcrumb)) {
+                    setBreadcrumbData(res.breadcrumb);
+                }
+            } catch (error) {
+                console.error("❌ Failed to fetch breadcrumb:", error);
+            }
+        };
+
+        fetchBreadcrumb();
+    }, [location.search]);
 
 
     const brandMap = useMemo(() => {
@@ -295,350 +321,438 @@ const Shop = () => {
     if (loading) return <FullScreenLoader />;
 
     return (
-        <div className="shopcontainer">
-            <div className="filters-container">
-                {isMobile ? (
-                    <>
-                        {/* Mobile: Show Button */}
-                        <div className="filter-buttons">
-                            <button
-                                className="filter-btn"
-                                onClick={() => setOpenFilter(true)}
-                            >
-                                Brands
-                            </button>
-                        </div>
-                        {/* Price Slider */}
-                        <div className="filter-group">
-                            <h4>Price</h4>
-                            <div className="range-slider-container">
-                                <input
-                                    type="range"
-                                    min={0}
-                                    max={maxPriceValue}
-                                    value={localPriceRange[0]}
-                                    onChange={(e) => {
-                                        const newMin = Number(e.target.value);
-                                        handleLocalPriceChange(Math.min(newMin, localPriceRange[1]), localPriceRange[1]);
-                                    }}
-                                    onMouseUp={handlePriceSliderMouseUp}
-                                    onTouchEnd={handlePriceSliderMouseUp}
-                                    className="range-min"
-                                />
-                                <input
-                                    type="range"
-                                    min={0}
-                                    max={maxPriceValue}
-                                    value={localPriceRange[1]}
-                                    onChange={(e) => {
-                                        const newMax = Number(e.target.value);
-                                        handleLocalPriceChange(localPriceRange[0], Math.max(newMax, localPriceRange[0]));
-                                    }}
-                                    onMouseUp={handlePriceSliderMouseUp}
-                                    onTouchEnd={handlePriceSliderMouseUp}
-                                    className="range-max"
-                                />
-                                <div
-                                    className="range-selected-track"
-                                    style={{
-                                        left: `${(localPriceRange[0] / maxPriceValue) * 100}%`,
-                                        width: `${((localPriceRange[1] - localPriceRange[0]) / maxPriceValue) * 100}%`,
-                                    }}
-                                ></div>
-                            </div>
-                            <p className="sliderprice">Price: {localPriceRange[0]} AED - {localPriceRange[1]} AED</p>
-                        </div>
+        <div className="shopparent">
+            {breadcrumbData.length > 0 && (
+                <Breadcrumb breadcrumbData={breadcrumbData} />
+            )}
+            <div className="shopcontainer">
 
-                        {/* Popup Modal */}
-                        {openFilter && (
-                            <div className="modal-overlay">
-                                <div className="modal-box">
+                <div className="filters-container">
+                    {isMobile ? (
+                        <>
+                            {/* Mobile: Filter Buttons */}
+                            <div className="filter-buttons">
+                                {/* Brand Button */}
+                                <button className="filter-btn" onClick={() => setActiveFilterType("brand")}>
+                                    Brands
+                                </button>
+
+                                {/* Dynamic Filter Buttons */}
+                                {filterVariants.map((filter) => (
                                     <button
-                                        className="close-btn"
-                                        onClick={() => setOpenFilter(false)}
+                                        key={filter.code}
+                                        className="filter-btn"
+                                        onClick={() => setActiveFilterType(filter.code)}
                                     >
-                                        ✖
+                                        {filter.name}
                                     </button>
+                                ))}
+                            </div>
+                            {Object.entries(selectedFilters).some(([key, value]) =>
+                                Array.isArray(value) && value.length > 0
+                            ) && (
+                                    <div className="selected-filters-wrapper">
+                                        <div className="selected-filters">
+                                            {Object.entries(selectedFilters).map(([key, value]) => {
+                                                if (Array.isArray(value) && value.length > 0) {
+                                                    return value.map((val) => {
+                                                        // Use map lookup for brands
+                                                        const displayName = key === "brand" ? brandMap[val] || val
+                                                            : key === "category_id" ? categoryMap[val] || val
+                                                                : val;
 
-                                    <h3 className="modal-title">Brand Filters</h3>
 
-                                    <ul className="brand-list">
-                                        {brands.map((brand) => (
-                                            <li key={brand.id}>
-                                                <input
-                                                    type="checkbox"
-                                                    id={`${filter.code}-${id}`}
-                                                    checked={selectedFilters[filter.code]?.includes(option.value) || false}
-                                                    onChange={(e) => {
-                                                        if (e.target.checked) {
-                                                            handleFilterChange(filter.code, [
-                                                                ...(selectedFilters[filter.code] || []),
-                                                                option.value,
-                                                            ]);
-                                                        } else {
-                                                            handleFilterChange(
-                                                                filter.code,
-                                                                selectedFilters[filter.code]?.filter((v) => v !== option.value) || []
-                                                            );
-                                                        }
-                                                    }}
-                                                />
-                                                <label htmlFor={`${filter.code}-${id}`}>{option.value}</label>
+                                                        return (
+                                                            <span key={`${key}-${val}`} className="filter-chip">
+                                                                {displayName}
+                                                                <button
+                                                                    className="remove-btn"
+                                                                    onClick={() => {
+                                                                        const newValues = selectedFilters[key].filter(v => v !== val);
+                                                                        handleFilterChange(key, newValues);
+                                                                        fetchProducts(1, { ...selectedFilters, [key]: newValues });
+                                                                    }}
+                                                                >
+                                                                    ×
+                                                                </button>
+                                                            </span>
+                                                        );
+                                                    });
+                                                }
+                                                return null;
+                                            })}
+                                        </div>
 
-                                                <label htmlFor={`${filter.code}-${id}`}>{option.value}</label>
-
-                                                <label htmlFor={`brand-${brand.id}`}>{brand.name}</label>
-                                            </li>
-                                        ))}
-                                    </ul>
-
-                                    <div className="modal-actions">
                                         <button
-                                            className="apply-btn"
-                                            onClick={() => setOpenFilter(false)}
+                                            className="clear-all-btn"
+                                            onClick={() => {
+                                                const clearedFilters = { ...selectedFilters };
+                                                Object.keys(clearedFilters).forEach((key) => {
+                                                    if (Array.isArray(clearedFilters[key])) clearedFilters[key] = [];
+                                                });
+                                                setSelectedFilters(clearedFilters);
+                                                fetchProducts(1, clearedFilters);
+                                            }}
                                         >
-                                            Apply
+                                            Clear All
                                         </button>
                                     </div>
-                                </div>
-                            </div>
-                        )}
-                    </>
-                ) : (
-                    <div className="filtersec">
-                        <h1>Filters</h1>
+                                )}
 
-
-                        {Object.entries(selectedFilters).some(([key, value]) =>
-                            Array.isArray(value) && value.length > 0
-                        ) && (
-                                <div className="selected-filters-wrapper">
-                                    <div className="selected-filters">
-                                        {Object.entries(selectedFilters).map(([key, value]) => {
-                                            if (Array.isArray(value) && value.length > 0) {
-                                                return value.map((val) => {
-                                                    // Use map lookup for brands
-                                                    const displayName = key === "brand" ? brandMap[val] || val
-                                                        : key === "category_id" ? categoryMap[val] || val
-                                                            : val;
-
-
-                                                    return (
-                                                        <span key={`${key}-${val}`} className="filter-chip">
-                                                            {displayName}
-                                                            <button
-                                                                className="remove-btn"
-                                                                onClick={() => {
-                                                                    const newValues = selectedFilters[key].filter(v => v !== val);
-                                                                    handleFilterChange(key, newValues);
-                                                                    fetchProducts(1, { ...selectedFilters, [key]: newValues });
-                                                                }}
-                                                            >
-                                                                ×
-                                                            </button>
-                                                        </span>
-                                                    );
-                                                });
-                                            }
-                                            return null;
-                                        })}
-                                    </div>
-
-                                    <button
-                                        className="clear-all-btn"
-                                        onClick={() => {
-                                            const clearedFilters = { ...selectedFilters };
-                                            Object.keys(clearedFilters).forEach((key) => {
-                                                if (Array.isArray(clearedFilters[key])) clearedFilters[key] = [];
-                                            });
-                                            setSelectedFilters(clearedFilters);
-                                            fetchProducts(1, clearedFilters);
+                            {/* Price Slider (always visible) */}
+                            <div className="filter-group">
+                                <h4>Price</h4>
+                                <div className="range-slider-container">
+                                    <input
+                                        type="range"
+                                        min={0}
+                                        max={maxPriceValue}
+                                        value={localPriceRange[0]}
+                                        onChange={(e) => {
+                                            const newMin = Number(e.target.value);
+                                            handleLocalPriceChange(Math.min(newMin, localPriceRange[1]), localPriceRange[1]);
                                         }}
-                                    >
-                                        Clear All
-                                    </button>
+                                        onMouseUp={handlePriceSliderMouseUp}
+                                        onTouchEnd={handlePriceSliderMouseUp}
+                                        className="range-min"
+                                    />
+                                    <input
+                                        type="range"
+                                        min={0}
+                                        max={maxPriceValue}
+                                        value={localPriceRange[1]}
+                                        onChange={(e) => {
+                                            const newMax = Number(e.target.value);
+                                            handleLocalPriceChange(localPriceRange[0], Math.max(newMax, localPriceRange[0]));
+                                        }}
+                                        onMouseUp={handlePriceSliderMouseUp}
+                                        onTouchEnd={handlePriceSliderMouseUp}
+                                        className="range-max"
+                                    />
+                                    <div
+                                        className="range-selected-track"
+                                        style={{
+                                            left: `${(localPriceRange[0] / maxPriceValue) * 100}%`,
+                                            width: `${((localPriceRange[1] - localPriceRange[0]) / maxPriceValue) * 100}%`,
+                                        }}
+                                    ></div>
+                                </div>
+                                <p className="sliderprice">Price: {localPriceRange[0]} AED - {localPriceRange[1]} AED</p>
+                            </div>
+
+                            {/* Popup Modal */}
+                            {activeFilterType && (
+                                <div className="modal-overlay">
+                                    <div className="modal-box">
+                                        <button className="close-btn" onClick={() => setActiveFilterType(null)}>✖</button>
+
+                                        {/* Brand Modal */}
+                                        {activeFilterType === "brand" && (
+                                            <>
+                                                <h3 className="modal-title">Brand Filters</h3>
+                                                <ul className="brand-list">
+                                                    {brands.map((brand) => (
+                                                        <li key={brand.id}>
+                                                            <input
+                                                                type="checkbox"
+                                                                id={`brand-${brand.id}`}
+                                                                checked={selectedFilters.brand.includes(brand.id.toString())}
+                                                                onChange={(e) => {
+                                                                    const brandId = brand.id.toString();
+                                                                    const newValues = e.target.checked
+                                                                        ? [...selectedFilters.brand, brandId]
+                                                                        : selectedFilters.brand.filter((id) => id !== brandId);
+                                                                    handleFilterChange("brand", newValues);
+                                                                }}
+                                                            />
+                                                            <label htmlFor={`brand-${brand.id}`}>{brand.name}</label>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </>
+                                        )}
+
+                                        {/* Dynamic Filter Modal */}
+                                        {filterVariants.map(
+                                            (filter) =>
+                                                activeFilterType === filter.code && (
+                                                    <div key={filter.code}>
+                                                        <h3 className="modal-title">{filter.name}</h3>
+                                                        <ul>
+                                                            {Object.entries(filter.values).map(([id, option]) => (
+                                                                <li key={id}>
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        id={`${filter.code}-${id}`}
+                                                                        checked={isDynamicFilterOptionSelected(filter.code, option.value)}
+                                                                        onChange={(e) => {
+                                                                            const newValues = e.target.checked
+                                                                                ? [...(selectedFilters[filter.code] || []), option.value]
+                                                                                : selectedFilters[filter.code]?.filter((v) => v !== option.value) || [];
+                                                                            handleFilterChange(filter.code, newValues);
+                                                                        }}
+                                                                    />
+                                                                    <label htmlFor={`${filter.code}-${id}`}>{option.value}</label>
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                )
+                                        )}
+
+                                        {/* Actions */}
+                                        <div className="modal-actions">
+                                            <button
+                                                className="apply-btn"
+                                                onClick={() => {
+                                                    fetchProducts(1, selectedFilters);
+                                                    setActiveFilterType(null);
+                                                }}
+                                            >
+                                                Apply
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             )}
-
-                        <h4>Brand</h4>
-                        <ul>
-                            {brands.map((brand) => (
-                                <li key={brand.id}>
-                                    <input
-                                        type="checkbox"
-                                        id={`brand-${brand.id}`}
-                                        checked={selectedFilters.brand.includes(brand.id.toString())}
-                                        onChange={(e) => {
-                                            const brandId = brand.id.toString();
-                                            let newFilterValues;
-
-                                            if (e.target.checked) {
-                                                newFilterValues = [...selectedFilters.brand, brandId];
-                                            } else {
-                                                newFilterValues = selectedFilters.brand.filter((id) => id !== brandId);
-                                            }
-
-                                            const updatedFilters = {
-                                                ...selectedFilters,
-                                                brand: newFilterValues,
-                                            };
+                        </>
+                    ) : (
+                        <div className="filtersec">
+                            <h1>Filters</h1>
 
 
-                                            handleFilterChange("brand", newFilterValues);
+                            {Object.entries(selectedFilters).some(([key, value]) =>
+                                Array.isArray(value) && value.length > 0
+                            ) && (
+                                    <div className="selected-filters-wrapper">
+                                        <div className="selected-filters">
+                                            {Object.entries(selectedFilters).map(([key, value]) => {
+                                                if (Array.isArray(value) && value.length > 0) {
+                                                    return value.map((val) => {
+                                                        // Use map lookup for brands
+                                                        const displayName = key === "brand" ? brandMap[val] || val
+                                                            : key === "category_id" ? categoryMap[val] || val
+                                                                : val;
 
 
-                                            fetchProducts(1, updatedFilters);
-                                        }}
-                                    />
-                                    <label htmlFor={`brand-${brand.name}`}>{brand.name}</label>
-                                </li>
+                                                        return (
+                                                            <span key={`${key}-${val}`} className="filter-chip">
+                                                                {displayName}
+                                                                <button
+                                                                    className="remove-btn"
+                                                                    onClick={() => {
+                                                                        const newValues = selectedFilters[key].filter(v => v !== val);
+                                                                        handleFilterChange(key, newValues);
+                                                                        fetchProducts(1, { ...selectedFilters, [key]: newValues });
+                                                                    }}
+                                                                >
+                                                                    ×
+                                                                </button>
+                                                            </span>
+                                                        );
+                                                    });
+                                                }
+                                                return null;
+                                            })}
+                                        </div>
+
+                                        <button
+                                            className="clear-all-btn"
+                                            onClick={() => {
+                                                const clearedFilters = { ...selectedFilters };
+                                                Object.keys(clearedFilters).forEach((key) => {
+                                                    if (Array.isArray(clearedFilters[key])) clearedFilters[key] = [];
+                                                });
+                                                setSelectedFilters(clearedFilters);
+                                                fetchProducts(1, clearedFilters);
+                                            }}
+                                        >
+                                            Clear All
+                                        </button>
+                                    </div>
+                                )}
+
+                            <h4>Brand</h4>
+                            <ul>
+                                {brands.map((brand) => (
+                                    <li key={brand.id}>
+                                        <input
+                                            type="checkbox"
+                                            id={`brand-${brand.id}`}
+                                            checked={selectedFilters.brand.includes(brand.id.toString())}
+                                            onChange={(e) => {
+                                                const brandId = brand.id.toString();
+                                                let newFilterValues;
+
+                                                if (e.target.checked) {
+                                                    newFilterValues = [...selectedFilters.brand, brandId];
+                                                } else {
+                                                    newFilterValues = selectedFilters.brand.filter((id) => id !== brandId);
+                                                }
+
+                                                const updatedFilters = {
+                                                    ...selectedFilters,
+                                                    brand: newFilterValues,
+                                                };
+
+
+                                                handleFilterChange("brand", newFilterValues);
+
+
+                                                fetchProducts(1, updatedFilters);
+                                            }}
+                                        />
+                                        <label htmlFor={`brand-${brand.name}`}>{brand.name}</label>
+                                    </li>
+                                ))}
+                            </ul>
+
+
+                            {/* Dynamic filters from filter_variants */}
+                            {filterVariants.map((filter) => (
+                                <div key={filter.code} className="filter-group">
+                                    <h4
+                                        className="filter-header"
+                                        onClick={() => toggleFilterGroup(filter.code)}
+                                    >
+                                        {filter.name}
+                                        <span>
+                                            {openFilterGroups[filter.code] ? <FaChevronUp /> : <FaChevronDown />}
+                                        </span>
+                                    </h4>
+
+                                    {openFilterGroups[filter.code] && (
+                                        <ul className="filter-options">
+                                            {Object.entries(filter.values).map(([id, option]) => (
+                                                <li key={id}>
+                                                    <input
+                                                        type="checkbox"
+                                                        id={`${filter.code}-${id}`}
+
+                                                        checked={isDynamicFilterOptionSelected(filter.code, option.value)}
+                                                        onChange={(e) => {
+                                                            let newFilterValues;
+                                                            if (e.target.checked) {
+                                                                newFilterValues = [...(selectedFilters[filter.code] || []), option.value];
+                                                            } else {
+                                                                newFilterValues = selectedFilters[filter.code]?.filter((v) => v !== option.value) || [];
+                                                            }
+
+                                                            const updatedFilters = {
+                                                                ...selectedFilters,
+                                                                [filter.code]: newFilterValues,
+                                                            };
+
+
+                                                            handleFilterChange(filter.code, newFilterValues);
+
+
+                                                            fetchProducts(1, updatedFilters);
+                                                        }}
+
+                                                    />
+                                                    <label htmlFor={`${filter.code}-${id}`}>{option.value}</label>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
                             ))}
-                        </ul>
 
 
-                        {/* Dynamic filters from filter_variants */}
-                        {filterVariants.map((filter) => (
-                            <div key={filter.code} className="filter-group">
-                                <h4
-                                    className="filter-header"
-                                    onClick={() => toggleFilterGroup(filter.code)}
-                                >
-                                    {filter.name}
-                                    <span>
-                                        {openFilterGroups[filter.code] ? <FaChevronUp /> : <FaChevronDown />}
-                                    </span>
-                                </h4>
-
-                                {openFilterGroups[filter.code] && (
-                                    <ul className="filter-options">
-                                        {Object.entries(filter.values).map(([id, option]) => (
-                                            <li key={id}>
-                                                <input
-                                                    type="checkbox"
-                                                    id={`${filter.code}-${id}`}
-
-                                                    checked={isDynamicFilterOptionSelected(filter.code, option.value)}
-                                                    onChange={(e) => {
-                                                        let newFilterValues;
-                                                        if (e.target.checked) {
-                                                            newFilterValues = [...(selectedFilters[filter.code] || []), option.value];
-                                                        } else {
-                                                            newFilterValues = selectedFilters[filter.code]?.filter((v) => v !== option.value) || [];
-                                                        }
-
-                                                        const updatedFilters = {
-                                                            ...selectedFilters,
-                                                            [filter.code]: newFilterValues,
-                                                        };
 
 
-                                                        handleFilterChange(filter.code, newFilterValues);
+                            {/* Price Slider */}
+                            <div className="filter-group">
+                                <h4>Price</h4>
+                                <div className="range-slider-container">
+                                    <input
+                                        type="range"
+                                        min={0}
+                                        max={maxPriceValue}
+                                        value={localPriceRange[0]}
+                                        onChange={(e) => {
+                                            const newMin = Number(e.target.value);
+                                            handleLocalPriceChange(
+                                                Math.min(newMin, localPriceRange[1]),
+                                                localPriceRange[1]
+                                            );
+                                        }}
+                                        onMouseUp={handlePriceSliderMouseUp}
+                                        onTouchEnd={handlePriceSliderMouseUp}
+                                        className="range-min"
+                                    />
+                                    <input
+                                        type="range"
+                                        min={0}
+                                        max={maxPriceValue}
+                                        value={localPriceRange[1]}
+                                        onChange={(e) => {
+                                            const newMax = Number(e.target.value);
+                                            handleLocalPriceChange(
+                                                localPriceRange[0],
+                                                Math.max(newMax, localPriceRange[0])
+                                            );
+                                        }}
+                                        onMouseUp={handlePriceSliderMouseUp}
+                                        onTouchEnd={handlePriceSliderMouseUp}
+                                        className="range-max"
+                                    />
+                                    <div
+                                        className="range-selected-track"
+                                        style={{
+                                            left: `${(localPriceRange[0] / maxPriceValue) * 100}%`,
+                                            width: `${((localPriceRange[1] - localPriceRange[0]) / maxPriceValue) * 100
+                                                }%`,
+                                        }}
+                                    ></div>
+                                </div>
+                                <p>
+                                    Price: {localPriceRange[0]} AED - {localPriceRange[1]} AED
+                                </p>
+                            </div>
+                        </div>
 
+                    )}
+                </div>
 
-                                                        fetchProducts(1, updatedFilters);
-                                                    }}
-
-                                                />
-                                                <label htmlFor={`${filter.code}-${id}`}>{option.value}</label>
-                                            </li>
-                                        ))}
-                                    </ul>
+                <div className={`productsec ${filteredProducts.length > 0 ? "grid-layout" : "empty-layout"}`}>
+                    {filteredProducts.length === 0 ? (
+                        <div className="no-products">
+                            <div className="no-products-icon">🛒</div>
+                            <h2>No products found</h2>
+                            <p>Try adjusting your filters or search again.</p>
+                        </div>
+                    ) : (
+                        <>
+                            {filteredProducts.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    isBrand={false}
+                                    showIcons={true}
+                                />
+                            ))}
+                            <div className="pagination">
+                                {Array.from({ length: pagination.lastPage }, (_, i) => i + 1).map(
+                                    (pageNum) => (
+                                        <button
+                                            key={pageNum}
+                                            className={`page-btn ${pageNum === pagination.currentPage ? "active" : ""}`}
+                                            disabled={pageNum === pagination.currentPage}
+                                            onClick={() => fetchProducts(pageNum)}
+                                        >
+                                            {pageNum}
+                                        </button>
+                                    )
                                 )}
                             </div>
-                        ))}
-
-
-
-
-                        {/* Price Slider */}
-                        <div className="filter-group">
-                            <h4>Price</h4>
-                            <div className="range-slider-container">
-                                <input
-                                    type="range"
-                                    min={0}
-                                    max={maxPriceValue}
-                                    value={localPriceRange[0]}
-                                    onChange={(e) => {
-                                        const newMin = Number(e.target.value);
-                                        handleLocalPriceChange(
-                                            Math.min(newMin, localPriceRange[1]),
-                                            localPriceRange[1]
-                                        );
-                                    }}
-                                    onMouseUp={handlePriceSliderMouseUp}
-                                    onTouchEnd={handlePriceSliderMouseUp}
-                                    className="range-min"
-                                />
-                                <input
-                                    type="range"
-                                    min={0}
-                                    max={maxPriceValue}
-                                    value={localPriceRange[1]}
-                                    onChange={(e) => {
-                                        const newMax = Number(e.target.value);
-                                        handleLocalPriceChange(
-                                            localPriceRange[0],
-                                            Math.max(newMax, localPriceRange[0])
-                                        );
-                                    }}
-                                    onMouseUp={handlePriceSliderMouseUp}
-                                    onTouchEnd={handlePriceSliderMouseUp}
-                                    className="range-max"
-                                />
-                                <div
-                                    className="range-selected-track"
-                                    style={{
-                                        left: `${(localPriceRange[0] / maxPriceValue) * 100}%`,
-                                        width: `${((localPriceRange[1] - localPriceRange[0]) / maxPriceValue) * 100
-                                            }%`,
-                                    }}
-                                ></div>
-                            </div>
-                            <p>
-                                Price: {localPriceRange[0]} AED - {localPriceRange[1]} AED
-                            </p>
-                        </div>
-                    </div>
-
-                )}
-            </div>
-
-            <div className={`productsec ${filteredProducts.length > 0 ? "grid-layout" : "empty-layout"}`}>
-                {filteredProducts.length === 0 ? (
-                    <div className="no-products">
-                        <div className="no-products-icon">🛒</div>
-                        <h2>No products found</h2>
-                        <p>Try adjusting your filters or search again.</p>
-                    </div>
-                ) : (
-                    <>
-                        {filteredProducts.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                                isBrand={false}
-                                showIcons={true}
-                            />
-                        ))}
-                        <div className="pagination">
-                            {Array.from({ length: pagination.lastPage }, (_, i) => i + 1).map(
-                                (pageNum) => (
-                                    <button
-                                        key={pageNum}
-                                        className={`page-btn ${pageNum === pagination.currentPage ? "active" : ""}`}
-                                        disabled={pageNum === pagination.currentPage}
-                                        onClick={() => fetchProducts(pageNum)}
-                                    >
-                                        {pageNum}
-                                    </button>
-                                )
-                            )}
-                        </div>
-                    </>
-                )}
+                        </>
+                    )}
+                </div>
             </div>
         </div>
+
     );
 };
 

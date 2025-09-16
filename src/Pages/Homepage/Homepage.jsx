@@ -17,17 +17,22 @@ import FullScreenLoader from "../../Components/FullScreenLoader/FullScreenLoader
 import _ from "lodash";
 import CardSlider from "../../Components/CardSlider/CardSlider";
 import Gallery from "../../Components/Gallery/Gallery";
-import Carousal from "../../Components/Carousal/Carousal"
+import Carousal from "../../Components/Carousal/Carousal";
 import { featureProduct } from "../../store/Services/AllApi";
 import { catelayout as fetchCatelayout } from "../../store/Services/AllApi";
 import DisplayCard from "../../Components/DisplayCard/DisplayCard";
 import { catProduct } from "../../store/Services/AllApi";
-import { brandProduct, brandlayout as fetchBrandLayout } from "../../store/Services/AllApi";
+import {
+    brandProduct,
+    brandlayout as fetchBrandLayout,
+} from "../../store/Services/AllApi";
 import ProductGridCard from "../../Components/ProductGridCard/ProductGridCard";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useWishlist } from "../../Context/WishListContext";
-
+import { useContext } from "react";
+import { UserContext } from "../../Context/UserContext";
+import LoginModal from "../../Components/Login/LoginModal";
 
 // Helper function to flatten nested category data
 const flattenCategories = (categories) => {
@@ -42,7 +47,9 @@ const flattenCategories = (categories) => {
         });
 
         if (categoryNode.subcategories && categoryNode.subcategories.length > 0) {
-            categoryNode.subcategories.forEach((sub) => traverse(sub, categoryNode.id));
+            categoryNode.subcategories.forEach((sub) =>
+                traverse(sub, categoryNode.id)
+            );
         }
     };
 
@@ -50,10 +57,7 @@ const flattenCategories = (categories) => {
     return flatList;
 };
 
-
-
 const Homepage = () => {
-
     const navigate = useNavigate();
     const [categoryData, setCategoryData] = useState([]);
     const [brandData, setBrandsData] = useState([]);
@@ -67,8 +71,8 @@ const Homepage = () => {
     const [cateProductData, setCateProductData] = useState([]);
     const [brandLayoutData, setBrandLayoutData] = useState([]);
     const [brandProductData, setBrandProductData] = useState([]);
+    const { isLoginModalOpen, setIsLoginModalOpen } = useContext(UserContext);
     const { wishlist } = useWishlist();
-
 
     const fetchProducts = async (page = 1, perPage = 12) => {
         setLoading(true);
@@ -93,8 +97,6 @@ const Homepage = () => {
     useEffect(() => {
         window.scroll(0, 0);
     }, []);
-
-
 
     useEffect(() => {
         // Fetch Categories
@@ -136,18 +138,21 @@ const Homepage = () => {
         featureProduct({ body: {} })
             .then((featprodres) => {
                 // Ensure items is always an array
-                setFeatProductData(Array.isArray(featprodres?.data) ? featprodres.data : []);
+                setFeatProductData(
+                    Array.isArray(featprodres?.data) ? featprodres.data : []
+                );
             })
             .catch(() => setFeatProductData([]));
 
         homeProduct({ body: {} })
             .then((featprodres) => {
-                setHomeProductData(Array.isArray(featprodres?.data) ? featprodres.data : []);
+                setHomeProductData(
+                    Array.isArray(featprodres?.data) ? featprodres.data : []
+                );
             })
             .catch(() => setHomeProductData([]));
         // Fetch initial set of products
         fetchProducts(1, 12);
-
     }, []);
 
     useEffect(() => {
@@ -155,7 +160,9 @@ const Homepage = () => {
             try {
                 // Fetch categories
                 const catLayoutRes = await fetchCatelayout({ body: {} });
-                const categories = Array.isArray(catLayoutRes?.data) ? catLayoutRes.data : [];
+                const categories = Array.isArray(catLayoutRes?.data)
+                    ? catLayoutRes.data
+                    : [];
                 setCatelayoutData(categories);
 
                 if (categories.length > 0) {
@@ -169,7 +176,9 @@ const Homepage = () => {
                     // Map category ID to its products
                     const productsByCategory = {};
                     categories.forEach((cat, index) => {
-                        productsByCategory[cat.id] = Array.isArray(productsResults[index]?.data)
+                        productsByCategory[cat.id] = Array.isArray(
+                            productsResults[index]?.data
+                        )
                             ? productsResults[index].data
                             : [];
                     });
@@ -191,7 +200,9 @@ const Homepage = () => {
             try {
                 // Fetch all brands
                 const brandLayoutRes = await fetchBrandLayout({ body: {} });
-                const brands = Array.isArray(brandLayoutRes?.data) ? brandLayoutRes.data : [];
+                const brands = Array.isArray(brandLayoutRes?.data)
+                    ? brandLayoutRes.data
+                    : [];
                 setBrandLayoutData(brands);
 
                 if (brands.length > 0) {
@@ -205,7 +216,9 @@ const Homepage = () => {
                     // Map brand ID to its products
                     const productsByBrand = {};
                     brands.forEach((brand, index) => {
-                        productsByBrand[brand.id] = Array.isArray(productsResults[index]?.data)
+                        productsByBrand[brand.id] = Array.isArray(
+                            productsResults[index]?.data
+                        )
                             ? productsResults[index].data
                             : [];
                     });
@@ -222,13 +235,9 @@ const Homepage = () => {
         fetchAllBrandsAndProducts();
     }, []);
 
-
-
-
     console.log(cateProductData, "cate product data");
-    console.log(brandProductData, "brandproduct")
-    console.log(subBannerData, "banner")
-
+    console.log(brandProductData, "brandproduct");
+    console.log(subBannerData, "banner");
 
     return (
         <div>
@@ -237,7 +246,7 @@ const Homepage = () => {
             <h1 className="bestsellertxt">Best Sellers</h1>
             <CardSlider
                 items={featProductData}
-                slidesToShow={5}     // desktop slides
+                slidesToShow={5} // desktop slides
                 customResponsive={1} // mobile slides slidesToShow={4}
                 renderItem={(product) => (
                     <ProductCard
@@ -250,30 +259,37 @@ const Homepage = () => {
             />
             {loading && <FullScreenLoader />}
 
-
             <h1 className="bestsellertxt">Shop by Brand</h1>
             <Marquee brandsData={{ data: brandData }} speed={40} />
 
             <div className="main-container">
                 {brandLayoutData.map((brand) => (
                     <section key={brand.id} className="brand-section">
-                        {brandProductData[brand.id] && brandProductData[brand.id].length > 0 && (
-                            <div className="brand-section-footer">
-                                <button
-                                    className="view-all-button"
-                                    onClick={() => navigate(`/shop?brand_id=${brand.id}&page=1`)}
-                                >
-                                    {brand.description} Products
-                                </button>
-                            </div>
-                        )}
+                        {brandProductData[brand.id] &&
+                            brandProductData[brand.id].length > 0 && (
+                                <div className="brand-section-footer">
+                                    <button
+                                        className="view-all-button"
+                                        onClick={() =>
+                                            navigate(`/shop?brand_id=${brand.id}&page=1`)
+                                        }
+                                    >
+                                        {brand.description} Products
+                                    </button>
+                                </div>
+                            )}
                         <div className="brand-products-grid">
-                            {brandProductData[brand.id] && brandProductData[brand.id].length > 0 ? (
-                                brandProductData[brand.id].slice(0, 4).map((product) => (
-                                    <ProductGridCard key={product.id} product={product} />
-                                ))
+                            {brandProductData[brand.id] &&
+                                brandProductData[brand.id].length > 0 ? (
+                                brandProductData[brand.id]
+                                    .slice(0, 4)
+                                    .map((product) => (
+                                        <ProductGridCard key={product.id} product={product} />
+                                    ))
                             ) : (
-                                <p className="no-products-message">No products available for this brand.</p>
+                                <p className="no-products-message">
+                                    No products available for this brand.
+                                </p>
                             )}
                         </div>
                     </section>
@@ -312,8 +328,6 @@ const Homepage = () => {
                                 />
                             )}
                         />
-
-
                     </div>
                 ))}
             </div>
@@ -335,17 +349,14 @@ const Homepage = () => {
                     />
                 </>
             </section>
-
-
-
-            <div>
-
-
-            </div>
-
-
-        </div >
-
+            {isLoginModalOpen && (
+                <LoginModal
+                    isModalOpen={isLoginModalOpen}
+                    setIsModalOpen={setIsLoginModalOpen}
+                    onClose={() => setIsLoginModalOpen(false)}
+                />
+            )}
+        </div>
     );
 };
 

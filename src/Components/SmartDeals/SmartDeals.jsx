@@ -14,7 +14,7 @@ export default function SmartDeals() {
             {/* GOLD MEMBERSHIP */}
             <div className="plan gold">
                 <h3><FaCrown /> GOLD MEMBERSHIP</h3>
-                <p className="price">Monthly: AED 19 | Yearly: AED 199</p>
+                <p className="pricesmart">Monthly: AED 19 | Yearly: AED 199</p>
                 <p className="description">Perfect for smart shoppers who want early access and exclusive deals.</p>
                 <ul>
                     <li>🔓 Early access to new stock and hot deals (24 hours before public release)</li>
@@ -28,7 +28,7 @@ export default function SmartDeals() {
             {/* PLATINUM MEMBERSHIP */}
             <div className="plan platinum">
                 <h3><FaGem /> PLATINUM MEMBERSHIP</h3>
-                <p className="price">Monthly: AED 29 | Yearly: AED 299</p>
+                <p className="pricesmart">Monthly: AED 29 | Yearly: AED 299</p>
                 <p className="description">Tailored for tech lovers and resellers who demand the very best.</p>
                 <ul>
                     <li>All Gold benefits, plus:</li>

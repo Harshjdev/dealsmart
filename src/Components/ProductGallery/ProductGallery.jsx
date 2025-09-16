@@ -19,11 +19,9 @@ import { TiShoppingCart } from "react-icons/ti";
 import { FaHeart } from "react-icons/fa";
 import { FaLocationDot } from "react-icons/fa6";
 import { useWishlist } from "../../Context/WishListContext";
+import { UserContext } from "../../Context/UserContext";
+import { useContext } from "react";
 import { FaCoins } from "react-icons/fa6";
-
-
-
-
 
 const buildVariantQuery = (productId, variantObj, vendorId = null) => {
     let query = `product_id=${productId}`;
@@ -38,13 +36,15 @@ const buildVariantQuery = (productId, variantObj, vendorId = null) => {
     return query;
 };
 
-const ProductGallery = ({ product,
+const ProductGallery = ({
+    product,
     variantSummary: initialVariantSummary,
     requestToQuote,
     isModalOpen,
     openQuoteModal,
     setIsModalOpen,
-    otherVendorDiscounts }) => {
+    otherVendorDiscounts
+}) => {
     const navigate = useNavigate();
     const { addToCart } = useCart();
     const imageRef = useRef(null);
@@ -59,24 +59,53 @@ const ProductGallery = ({ product,
     const [averageRating, setAverageRating] = useState(0);
     const [totalReviews, setTotalReviews] = useState(0);
     const [selectedOptions, setSelectedOptions] = useState({});
-
     const [dynamicVariantSummary, setDynamicVariantSummary] = useState(null);
-
     const [quantity, setQuantity] = useState(1);
     const [pincode, setPincode] = useState("");
     const [bestCourier, setBestCourier] = useState(null);
     const [deliveryError, setDeliveryError] = useState("");
     const { wishlist, toggleWishlist } = useWishlist();
-    const deliveryDays = 5;       // static for now
+    const { user, setIsLoginModalOpen } = useContext(UserContext);
+    const deliveryDays = 5; // static for now
+
+    // Helper to get initial selected options from product.varientData
+    const getInitialSelectedOptions = useCallback((productData) => {
+        let initialOptions = {};
+        if (productData?.varientData) {
+            try {
+                const parsedVariantData = JSON.parse(productData.varientData);
+                for (const [code, value] of Object.entries(parsedVariantData)) {
+                    initialOptions[code] = value;
+                }
+            } catch (error) {
+                console.error("Error parsing product variant data:", error);
+            }
+        }
+        return initialOptions;
+    }, []);
+
 
     useEffect(() => {
-
         setDisplayedProduct(product);
         setHoveredImage(product?.feature_image_url || null);
         setGalleryImages(Array.isArray(product?.gallery_images) ? product.gallery_images : []);
-        setSelectedOptions({});
-        setDynamicVariantSummary(null);
-    }, [product]);
+
+        const initialOptions = getInitialSelectedOptions(product);
+        setSelectedOptions(initialOptions);
+        setDynamicVariantSummary(null); // Reset dynamic summary
+
+        // If there are initial options, try to fetch updated availability
+        // This will update dynamicVariantSummary and displayedProduct
+        if (Object.keys(initialOptions).length > 0) {
+            fetchUpdatedAvailability(initialOptions);
+        } else if (initialVariantSummary && initialVariantSummary.length > 0) {
+            // If no initial options but there's a variant summary,
+            // ensure the dynamic summary is initialized with initial one
+            // to correctly calculate `isVariantSelectionComplete`
+            setDynamicVariantSummary(initialVariantSummary);
+        }
+
+    }, [product, getInitialSelectedOptions, initialVariantSummary]); // Add initialVariantSummary to dependencies
 
     useEffect(() => {
         if (!displayedProduct) return;
@@ -109,8 +138,8 @@ const ProductGallery = ({ product,
 
     const fetchUpdatedAvailability = useCallback(async (currentSelection) => {
         if (Object.keys(currentSelection).length === 0) {
-            setDynamicVariantSummary(null);
-            setDisplayedProduct(product);
+            setDynamicVariantSummary(null); // Reset if no options are selected
+            setDisplayedProduct(product); // Go back to original product
             setHoveredImage(product?.feature_image_url || null);
             setGalleryImages(Array.isArray(product?.gallery_images) ? product.gallery_images : []);
             return;
@@ -132,9 +161,17 @@ const ProductGallery = ({ product,
                     setDisplayedProduct(newProductData);
                     setHoveredImage(newProductData.feature_image_url || null);
                     setGalleryImages(Array.isArray(newProductData.gallery_images) ? newProductData.gallery_images : []);
+                } else {
+                    // If no product data is returned but summary is valid,
+                    // it means the combination exists but might be out of stock or have issues.
+                    // For now, we'll keep the current displayed product but update summary.
+                    toast.warn("Variant combination found, but product details might be outdated.");
                 }
             } else {
-                toast.error("Could not find matching combinations.");
+                // If variant_summary is not valid or status is false,
+                // it implies the combination is not valid or doesn't exist.
+                toast.error("Could not find matching combinations or variant data.");
+                // Optionally reset displayed product or options here if the selection is invalid
             }
         } catch (error) {
             toast.error("An error occurred while fetching variant options.");
@@ -144,18 +181,33 @@ const ProductGallery = ({ product,
     }, [product]);
 
     const handleOptionSelect = (code, value) => {
-        const newSelection = { ...selectedOptions };
+        let newSelection = { ...selectedOptions };
         const isDeselecting = newSelection[code] === value;
 
-        if (isDeselecting) {
-            delete newSelection[code];
+        // Find the color variant code dynamically
+        const summaryToExamine = dynamicVariantSummary || initialVariantSummary;
+        const colorVariant = summaryToExamine.find(v => v.name.toLowerCase() === 'color');
+        const colorCode = colorVariant ? colorVariant.code : null;
+
+        if (code === colorCode) {
+            if (isDeselecting) {
+                newSelection = {}; // Deselecting color clears all
+            } else {
+                newSelection = { [code]: value }; // Selecting new color clears others
+            }
         } else {
-            newSelection[code] = value;
+            // For other variants, toggle selection
+            if (isDeselecting) {
+                delete newSelection[code];
+            } else {
+                newSelection[code] = value;
+            }
         }
 
         setSelectedOptions(newSelection);
         fetchUpdatedAvailability(newSelection);
     };
+
     // Check if the product is already in wishlist
     const isInWishlist = wishlist.some((item) => item.id === product.id);
 
@@ -172,38 +224,61 @@ const ProductGallery = ({ product,
         }
     };
 
+    const handleBuyNow = (e) => {
+        e?.stopPropagation(); // in case it's triggered from a click
 
+        if (!user) {
+            setIsLoginModalOpen(true); // open modal at page level
+            toast.info("Please log in to proceed with checkout");
+            return;
+        }
 
+        const summaryToUse = dynamicVariantSummary || initialVariantSummary || [];
+        const missingOptions = summaryToUse
+            .filter(summary => selectedOptions[summary.code] === undefined);
 
-    const handleBuyNow = () => {
+        if (missingOptions.length > 0) {
+            toast.error(`Please select all options: ${missingOptions.map(m => m.name).join(', ')}`);
+            return;
+        }
+
         const buyNowProduct = { ...displayedProduct, quantity };
         navigate("/checkout", { state: { buyNowProduct } });
     };
 
-    const handleAddToCart = (e) => {
-        e.stopPropagation(); // prevent parent click handlers
-        const summaryToUse = dynamicVariantSummary || initialVariantSummary || [];
-        const selectedVariantInfo = {};
 
-        let currentSelections = {};
-        try {
-            currentSelections = JSON.parse(displayedProduct.varientData || '{}');
-        } catch (err) {
-            console.error("Invalid variant data:", displayedProduct.varientData);
+    const handleAddToCart = (e) => {
+        e.stopPropagation();
+        const summaryToUse = dynamicVariantSummary || initialVariantSummary || [];
+
+        // Determine if all required variants for the current product are selected
+        const missingOptions = summaryToUse
+            .filter(summary => selectedOptions[summary.code] === undefined);
+
+        if (missingOptions.length > 0) {
+            toast.error(`Please select all options: ${missingOptions.map(m => m.name).join(', ')}`);
+            return;
         }
 
-        for (const [code, value] of Object.entries(currentSelections)) {
+        // If all options are selected, proceed to build productForCart
+        const selectedVariantInfo = {};
+        for (const [code, value] of Object.entries(selectedOptions)) {
             const variantDetail = summaryToUse.find(summary => summary.code === code);
             if (variantDetail) {
                 selectedVariantInfo[variantDetail.name] = value;
             }
         }
 
-        const productForCart = { ...displayedProduct, quantity: quantity || 1, selectedVariantInfo };
-        addToCart(productForCart);
+        const productForCart = {
+            ...displayedProduct,
+            quantity: quantity || 1,
+            selectedVariantInfo
+        };
 
+        addToCart(productForCart);
         toast.success(`${displayedProduct.title?.slice(0, 40) || "Product"} added to cart!`);
     };
+
 
     const sliderRef = useRef(null);
     const scrollUp = () => {
@@ -239,6 +314,7 @@ const ProductGallery = ({ product,
             setDeliveryError("Something went wrong. Try again.");
         }
     };
+
     const handleMouseMove = (e) => {
         if (!imageRef.current) return;
 
@@ -262,8 +338,6 @@ const ProductGallery = ({ product,
         setLensPosition({ x: clampedX, y: clampedY });
     };
 
-
-
     if (!product) {
         return <FullScreenLoader />;
     }
@@ -271,7 +345,9 @@ const ProductGallery = ({ product,
     const summaryToRender = dynamicVariantSummary || initialVariantSummary;
 
     // This is the check to enable/disable the cart buttons.
-    const isVariantSelectionComplete = summaryToRender && summaryToRender.every(variant => selectedOptions[variant.code]);
+    // It should now correctly reflect if all options for the *currently displayed* product are selected.
+    const isVariantSelectionComplete = summaryToRender && summaryToRender.every(variant => selectedOptions[variant.code] !== undefined);
+
 
     // Find the long description from the specifications
     const longDescription = specifications.find(spec => spec.column_name === "Long Description" && spec.title_code && spec.title_code.trim().toLowerCase() !== "n/a")?.title_code;
@@ -422,7 +498,7 @@ const ProductGallery = ({ product,
                                         {/* Delivery & Final Price */}
                                         <div className="product-summary">
                                             <p className="delivery-info">
-                                                Estimated Delivery in <strong>{deliveryDays} days</strong>
+                                                Estimated Delivery in <strong>Next Day</strong>
                                             </p>
                                         </div>
                                         <div className="quantity-section">
@@ -441,12 +517,8 @@ const ProductGallery = ({ product,
                                             <button
                                                 className="add-to-cart-btn"
                                                 onClick={handleAddToCart}
-                                                disabled={!isVariantSelectionComplete}
-                                                title={
-                                                    !isVariantSelectionComplete
-                                                        ? "Please select all product options first"
-                                                        : "Add to Cart"
-                                                }
+                                                // Removed disabled attribute from here as validation is now handled inside handleAddToCart
+                                                title={"Add to Cart"}
                                             >
                                                 <TiShoppingCart />
                                                 Add to Cart
@@ -454,12 +526,8 @@ const ProductGallery = ({ product,
                                             <button
                                                 className="buy-now-btn"
                                                 onClick={handleBuyNow}
-                                                disabled={!isVariantSelectionComplete}
-                                                title={
-                                                    !isVariantSelectionComplete
-                                                        ? "Please select all product options first"
-                                                        : "Buy Now"
-                                                }
+                                                // Removed disabled attribute from here as validation is now handled inside handleBuyNow
+                                                title={"Buy Now"}
                                             >
                                                 BUY NOW
                                             </button>

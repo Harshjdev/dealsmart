@@ -16,12 +16,13 @@ import { useCart } from "../../Context/CartContext";
 import { UserContext } from "../../Context/UserContext";
 import { useLoader } from "../../Context/LoaderContext";
 import { getOtherVendorsDiscount } from "../../store/Services/AllApi";
+import LoginModal from "../../Components/Login/LoginModal";
 
 import "./ProductDetails.css";
 
 const ProductDetails = () => {
     const location = useLocation();
-    const { user, setIsLoginModalOpen } = useContext(UserContext);
+    const { user, isLoginModalOpen, setIsLoginModalOpen } = useContext(UserContext);
     const [discountData, setDiscountData] = useState(null);
     const { loading, setLoading } = useLoader();
     const [searchParams] = useSearchParams();
@@ -214,6 +215,8 @@ const ProductDetails = () => {
         );
     }
 
+    console.log("bread", breadcrumbData)
+
     return (
         <div className="product-details">
             {breadcrumbData.length > 0 && (
@@ -321,6 +324,13 @@ const ProductDetails = () => {
                 </div>
 
             </div>
+            {isLoginModalOpen && (
+                <LoginModal
+                    isModalOpen={isLoginModalOpen}
+                    setIsModalOpen={setIsLoginModalOpen}
+                    onClose={() => setIsLoginModalOpen(false)}
+                />
+            )}
         </div>
     );
 };

@@ -23,10 +23,13 @@ import Terms from "./Pages/TermsandConditon/Terms";
 import ReturnRefund from "./Components/ReturnRefund/ReturnRedund";
 import PrivacyPolicy from "./Pages/PrivacyPolicy/PrivacyPolicy";
 import MobileSearch from "./Pages/MoblileSearch/MobileSearch";
+import Checkout from "./Pages/Checkout/Checkout";
 
 // 👇 import your i18n configuration
 import "./i18n";
 import Dashboard from "./Pages/Dashboard/Dashboard";
+import NewArrival from "./Pages/NewArrival/NewArrival";
+import BestSeller from "./Pages/BestSeller/BestSeller";
 
 export default function App() {
   const [categoryData, setCategoryData] = useState([]);
@@ -82,6 +85,10 @@ export default function App() {
             <Route path="/returnrefund" element={<ReturnRefund />} />
             <Route path="/privacypolicy" element={<PrivacyPolicy />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/newarrival" element={<NewArrival />} />
+            <Route path="/bestseller" element={<BestSeller />} />
+            <Route path="/checkout" element={<Checkout />} />
+
 
             <Route
               path="/search"

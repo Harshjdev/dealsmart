@@ -112,7 +112,7 @@
 /* Style for the color option container */
 .color-option {
     cursor: pointer;
-    border: 2px solid #f0c14b;
+    border: 2px solid #a9afb9;
     border-radius: 8px;
     padding: 8px;
     display: flex;
@@ -141,9 +141,7 @@
 
 /* Style for the selected/active color option */
 .color-option.active {
-    border-color: #007bff;
-    /* A distinct color for the selected item */
-    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+    border: 2px solid #f0c14b;
 }
 
 /* Style for disabled color options */

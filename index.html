@@ -26,7 +26,7 @@
 
     <!-- ✅ Hide Google Translate UI completely -->
     <style>
-      /* Hide widget, logo, and banner */
+      /* Hide Google Translate UI completely */
       #google_translate_element,
       .goog-te-banner-frame,
       .goog-te-banner-frame.skiptranslate,
@@ -34,13 +34,16 @@
       .goog-te-gadget-simple,
       .goog-te-menu-value,
       .goog-logo-link,
-      .goog-te-combo {
+      .goog-te-combo,
+      .skiptranslate,
+      iframe.goog-te-menu-frame {
         display: none !important;
       }
 
-      /* Prevent Google from pushing page down */
+      /* Prevent Google from pushing the page down */
       body {
-        top: 0px !important;
+        top: 0 !important;
+        margin: 0 !important;
       }
 
       /* Prevent iframe artifacts */

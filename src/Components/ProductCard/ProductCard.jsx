@@ -22,7 +22,7 @@ const ProductCard = ({
     isWishlistPage = false,
 }) => {
     const { wishlist, toggleWishlist } = useWishlist();
-    const { addToCart } = useCart();
+    const { addToCart } = useCart(); // Assuming addToCart is already in useCart
     const navigate = useNavigate();
     const [showActions, setShowActions] = useState(false);
     const cardRef = useRef(null);
@@ -40,11 +40,15 @@ const ProductCard = ({
         vendor_id,
         product_type,
         image_url,
+        weight,
         gold_price,
-        platinum_price
+        platinum_price,
+        selectedVariantInfo, // <--- Add this to destructure selectedVariantInfo
     } = product;
 
+
     const isVariableProduct = product_type === "Variable product";
+    console.log(product.weight, "wwwwwww");
 
     // ✅ Use brand image_url when it's a brand card
     const allImages = isBrand
@@ -104,6 +108,7 @@ const ProductCard = ({
 
     const handleAddToCartClick = (e) => {
         e.stopPropagation();
+
         const productForCart = {
             id,
             title,
@@ -112,7 +117,11 @@ const ProductCard = ({
             price,
             discount,
             vendor_id,
+            quantity: 1,
+            weight: weight,
+            selectedVariantInfo: product.selectedVariantInfo || {}
         };
+
         addToCart(productForCart);
         toast.success("Added to cart!");
     };
@@ -120,13 +129,27 @@ const ProductCard = ({
     const handleBuyNowClick = (e) => {
         e.stopPropagation();
         if (!user) {
-            setIsLoginModalOpen(true); // open modal at page level
+            setIsLoginModalOpen(true);
             toast.info("Please log in to proceed with checkout");
             return;
         }
-        handleAddToCartClick(e);
+
+        const productForCart = {
+            id,
+            title,
+            feature_image_url,
+            final_price,
+            price,
+            discount,
+            vendor_id,
+            quantity: 1,
+            selectedVariantInfo: product.selectedVariantInfo || {} // ✅ same here
+        };
+
+        addToCart(productForCart);
         navigate("/checkout");
     };
+
 
 
 
@@ -258,20 +281,6 @@ const ProductCard = ({
                                 </span>
                             )}
                         </div>
-
-                        {/* <div className="smartplan">
-                            <div className="price-line gold">
-                                <FaCoins className="goldicon" />
-                                <span className="value">AED {gold_price?.toFixed(2)}</span>
-                            </div>
-
-                            <div className="price-line platinum">
-                                <FaCoins className="platicon" />
-                                <span className="value">AED {platinum_price?.toFixed(2)}</span>
-                            </div>
-                        </div> */}
-
-
                     </div>
                 )}
                 <div className={`product-actions ${showActions ? "visible" : ""}`}>

@@ -238,6 +238,7 @@ const Homepage = () => {
     console.log(cateProductData, "cate product data");
     console.log(brandProductData, "brandproduct");
     console.log(subBannerData, "banner");
+    console.log(products[0]?.selectedVariantInfo, "prooooo")
 
     return (
         <div>

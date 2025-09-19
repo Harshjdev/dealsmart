@@ -252,7 +252,10 @@ const ProductDetails = () => {
                                 product={item}
                                 isBrand={false}
                                 showIcons={true}
+                                variantSummary={item.variant_summary || []}
                             />
+
+
                         )}
                     />
                 </div>

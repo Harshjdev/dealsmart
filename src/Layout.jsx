@@ -5,8 +5,9 @@ import { useState, useContext } from "react";
 import BottomNavbar from "./Components/BottomNavbar/BottomNavbar";
 import LoginModal from "./Components/Login/LoginModal";
 import { UserContext } from "./Context/UserContext";
+import { Outlet } from "react-router-dom"; // ✅ import Outlet
 
-const Layout = ({ children, categories, tagsData }) => {
+const Layout = ({ categories, tagsData }) => {
     const [active, setActive] = useState("home");
     const [showLoginPopup, setShowLoginPopup] = useState(false);
     const { setUser } = useContext(UserContext);
@@ -15,18 +16,21 @@ const Layout = ({ children, categories, tagsData }) => {
 
     return (
         <>
-            <Header 
-                categories={categories} 
-                tagsData={tagsData} 
-                toggleLoginPopup={toggleLoginPopup} 
+            <Header
+                categories={categories}
+                tagsData={tagsData}
+                toggleLoginPopup={toggleLoginPopup}
             />
             <Navbar categories={categories} />
-            {children}
+
+            {/* ✅ Replace children with Outlet */}
+            <Outlet />
+
             <Footer categories={categories} />
-            <BottomNavbar 
-                active={active} 
-                setActive={setActive} 
-                toggleLoginPopup={toggleLoginPopup} 
+            <BottomNavbar
+                active={active}
+                setActive={setActive}
+                toggleLoginPopup={toggleLoginPopup}
             />
 
             {showLoginPopup && (
@@ -35,7 +39,7 @@ const Layout = ({ children, categories, tagsData }) => {
                     onLoginSuccess={(user) => {
                         localStorage.setItem("user", JSON.stringify(user));
                         setUser(user);
-                        setShowLoginPopup(false); 
+                        setShowLoginPopup(false);
                     }}
                 />
             )}

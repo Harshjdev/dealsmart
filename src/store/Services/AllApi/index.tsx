@@ -164,7 +164,7 @@ export const getUserAddress = ({ user_id }) => {
 };
 export const saveUserAddress = ({ user_id, ...rest }) => {
   return callApi({
-    uriEndPoint: allApi.userAddress.v2, // /add-address
+    uriEndPoint: allApi.userAddress.v2,
     body: {
       user_id,
       ...rest,

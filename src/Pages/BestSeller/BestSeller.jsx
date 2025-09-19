@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
 import { featureProduct } from '../../store/Services/AllApi';
 import ProductCard from '../../Components/ProductCard/ProductCard';
+import { useContext } from "react";
+import { UserContext } from "../../Context/UserContext";
+import LoginModal from "../../Components/Login/LoginModal";
 const BestSeller = () => {
     const [featureProductData, setFeatProductData] = useState([]);
+    const { isLoginModalOpen, setIsLoginModalOpen } = useContext(UserContext);
+
     useEffect(() => {
         featureProduct({ body: {} })
             .then((featprodres) => {
@@ -29,6 +34,13 @@ const BestSeller = () => {
                     />
                 ))}
             </div>
+            {isLoginModalOpen && (
+                <LoginModal
+                    isModalOpen={isLoginModalOpen}
+                    setIsModalOpen={setIsLoginModalOpen}
+                    onClose={() => setIsLoginModalOpen(false)} // Add this prop
+                />
+            )}
         </div>
     )
 }

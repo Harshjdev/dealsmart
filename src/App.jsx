@@ -23,13 +23,22 @@ import Terms from "./Pages/TermsandConditon/Terms";
 import ReturnRefund from "./Components/ReturnRefund/ReturnRedund";
 import PrivacyPolicy from "./Pages/PrivacyPolicy/PrivacyPolicy";
 import MobileSearch from "./Pages/MoblileSearch/MobileSearch";
+import TestCheckout from "./Pages/Payment/Payment"
 import Checkout from "./Pages/Checkout/Checkout";
-
-// 👇 import your i18n configuration
+import { Elements } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
+import Payment from "./Pages/Payment/Payment"
 import "./i18n";
 import Dashboard from "./Pages/Dashboard/Dashboard";
 import NewArrival from "./Pages/NewArrival/NewArrival";
 import BestSeller from "./Pages/BestSeller/BestSeller";
+import PaymentStatus from "./Pages/PaymentStatus/PaymentStatus";
+import OrderSuccess from "./Pages/OrderSuccess/OrderSuccess";
+
+
+const stripePromise = loadStripe(
+  "pk_test_51Ove17SGD1dcu6FFQSA4NultfDIyIFJa3jwuqSwdwD1HuU3yVwGbQl5gQxBO16XsyAAhxobQ1sPOLN8ErZdeIHsd00fYpEmSIW"
+);
 
 export default function App() {
   const [categoryData, setCategoryData] = useState([]);
@@ -63,10 +72,10 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Layout categories={categoryData} tagsData={tagsData}>
-        {/* Suspense will handle translation loading */}
-        <Suspense fallback={<div>Loading...</div>}>
-          <Routes>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Routes>
+          {/* Routes that use Layout */}
+          <Route element={<Layout categories={categoryData} tagsData={tagsData} />}>
             <Route path="/" element={<Homepage />} />
             <Route path="/shop" element={<Shop key={location.search} />} />
             <Route path="/categories" element={<Categories />} />
@@ -88,7 +97,7 @@ export default function App() {
             <Route path="/newarrival" element={<NewArrival />} />
             <Route path="/bestseller" element={<BestSeller />} />
             <Route path="/checkout" element={<Checkout />} />
-
+            <Route path="/order-success" element={<OrderSuccess />} />
 
             <Route
               path="/search"
@@ -96,13 +105,16 @@ export default function App() {
                 <MobileSearch tagsData={tagsData} categories={categoryData} />
               }
             />
-          </Routes>
-        </Suspense>
-      </Layout>
+          </Route>
+          <Route path="/payment" element={<Payment />} />
+          <Route path="/payment-status" element={<PaymentStatus />} />
+        </Routes>
+      </Suspense>
 
       <ToastContainer position="top-right" autoClose={2000} />
     </BrowserRouter>
   );
+
 }
 
 const root = ReactDOM.createRoot(document.getElementById("root"));

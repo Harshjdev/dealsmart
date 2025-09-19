@@ -93,7 +93,7 @@ const Cart = () => {
         }
 
         try {
-            const res = await fetch("https://cords.tranktechnologies.com/api/validate-coupon", {
+            const res = await fetch("https://backend.thedealsmart.ae/api/validate-coupon", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -142,8 +142,10 @@ const Cart = () => {
         mostUsedTags({ body: {} }).then(setTagsData).catch(console.error);
     }, []);
 
-    const total = subtotal + gstAmount;
+    const total = subtotal;
     const discountedTotal = total - discount;
+
+    console.log(cartItems, "items")
 
     return (
         <div>

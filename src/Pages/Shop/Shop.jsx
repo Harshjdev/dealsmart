@@ -10,6 +10,9 @@ import { useMemo } from "react";
 import "./Shop.css";
 import Breadcrumb from "../../Components/BreadCrumb/BreadCrumb";
 import { getBreadcrumb } from "../../store/Services/AllApi";
+import { useContext } from "react";
+import LoginModal from "../../Components/Login/LoginModal";
+import { UserContext } from "../../Context/UserContext";
 const Shop = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [products, setProducts] = useState([]);
@@ -42,6 +45,7 @@ const Shop = () => {
     const searchQuery = searchParams.get("search") || "";
     const [activeFilterType, setActiveFilterType] = useState(null);
     const [breadcrumbData, setBreadcrumbData] = useState([]);
+    const { isLoginModalOpen, setIsLoginModalOpen } = useContext(UserContext);
 
 
 
@@ -751,6 +755,13 @@ const Shop = () => {
                     )}
                 </div>
             </div>
+            {isLoginModalOpen && (
+                <LoginModal
+                    isModalOpen={isLoginModalOpen}
+                    setIsModalOpen={setIsLoginModalOpen}
+                    onClose={() => setIsLoginModalOpen(false)} // Add this prop
+                />
+            )}
         </div>
 
     );

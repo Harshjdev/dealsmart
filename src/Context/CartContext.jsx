@@ -62,7 +62,8 @@ export const CartProvider = ({ children }) => {
         price: parseFloat(item.price),
         discount: String(item.discount),
         vendor_id: parseInt(item.vendor_id, 10),
-        quantity: parseInt(item.quantity, 10)
+        quantity: parseInt(item.quantity, 10),
+        weight: (item.weight)
       }));
 
       const payload = {
@@ -70,7 +71,7 @@ export const CartProvider = ({ children }) => {
         cart_data: transformedCartData
       };
 
-      await fetch("https://cords.tranktechnologies.com/api/save-cart", {
+      await fetch("https://backend.thedealsmart.ae/api/save-cart", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -102,17 +103,12 @@ export const CartProvider = ({ children }) => {
   const addToCart = (product) => {
     let newCartItems;
     setCartItems((prevItems) => {
-      const exists = prevItems.find(
-        (item) =>
-          item.id === product.id &&
-          JSON.stringify(item.selectedVariantInfo || {}) ===
-          JSON.stringify(product.selectedVariantInfo || {})
-      );
+      const exists = prevItems.find((item) => item.id === product.id);
       const incomingQty = product.quantity || 1;
 
       if (exists) {
         newCartItems = prevItems.map((item) =>
-          item === exists
+          item.id === product.id
             ? { ...item, quantity: item.quantity + incomingQty }
             : item
         );
@@ -120,30 +116,37 @@ export const CartProvider = ({ children }) => {
         newCartItems = [...prevItems, { ...product, quantity: incomingQty }];
       }
 
+      // Sync this new state with the server
       syncCartWithServer(newCartItems);
-      return newCartItems;
+      return newCartItems; // Return the new state
     });
   };
 
-
   const removeFromCart = (id) => {
+    // First, calculate the new cart state by filtering out the item
     const newCartItems = cartItems.filter((item) => item.id !== id);
 
+    // Then, update the local React state. This will trigger the useEffect
+    // to update localStorage automatically.
     setCartItems(newCartItems);
 
+    // Finally, send the newly updated cart array to the server.
     syncCartWithServer(newCartItems);
     toast.info("Item removed from cart.");
   };
 
   const updateQuantity = (id, amount) => {
+    // Calculate the new cart state with the updated quantity
     const newCartItems = cartItems.map((item) =>
       item.id === id
         ? { ...item, quantity: Math.max(1, item.quantity + amount) }
         : item
     );
 
+    // Update the local state, which in turn updates localStorage via useEffect
     setCartItems(newCartItems);
 
+    // Send the updated cart array to the server
     syncCartWithServer(newCartItems);
   };
 

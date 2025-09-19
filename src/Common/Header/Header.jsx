@@ -147,8 +147,8 @@ const Header = ({ categories, tagsData }) => {
                     }
                   }}
                 >
-                  <div className="search-input-wrapper">
-                    <div className="searchinput">
+                  <div className="search-input-wrapper" style={{ position: "relative" }}>
+                    <div className="searchinput" style={{ position: "relative" }}>
                       <input
                         id="filter_users"
                         name="searchInput"
@@ -158,13 +158,42 @@ const Header = ({ categories, tagsData }) => {
                         value={searchValue}
                         onChange={(e) => setSearchValue(e.target.value)}
                       />
+
+                      {/* Clear Button */}
+                      {searchValue && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchValue("");
+                            setShowPopup(false);
+                          }}
+                          className="clear-btn"
+                          style={{
+                            position: "absolute",
+                            right: "8px",
+                            top: "50%",
+                            transform: "translateY(-50%)",
+                            background: "transparent",
+                            border: "none",
+                            cursor: "pointer",
+                            fontSize: "20px",
+                            color: "#b60000ff",
+                            fontWeight:"bold"
+                          }}
+                        >
+                          ×
+                        </button>
+                      )}
                     </div>
+
                     <div className="searchbtn">
                       <button type="submit" className="search-button">
                         <FaSearch />
                       </button>
                     </div>
                   </div>
+
+
                 </form>
                 {showPopup && (
                   <SearchPopup

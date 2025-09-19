@@ -9,10 +9,7 @@ const RegisterForm = ({ onLoginSuccess }) => {
         fname: "",
         lname: "",
         email: "",
-        pan_card: "",
         phone_no: "",
-        password: "",
-        confirmPass: "",
     });
 
     const [fieldErrors, setFieldErrors] = useState({});
@@ -26,11 +23,6 @@ const RegisterForm = ({ onLoginSuccess }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (formData.password !== formData.confirmPass) {
-            setFieldErrors({ confirmPass: ["Passwords do not match"] });
-            return;
-        }
-
         try {
             const res = await fetch("https://backend.thedealsmart.ae/api/customer-register", {
                 method: "POST",
@@ -38,7 +30,7 @@ const RegisterForm = ({ onLoginSuccess }) => {
                     "Content-Type": "application/json",
                     "X-Register-Key": "super-secret-register-key",
                 },
-                body: JSON.stringify({ email: formData.email }),
+                body: JSON.stringify(formData), // ✅ send all fields
             });
 
             const data = await res.json();
@@ -61,13 +53,12 @@ const RegisterForm = ({ onLoginSuccess }) => {
 
     const errorStyle = { color: "red", fontSize: "14px" };
 
-    // ✅ Handle OTP success: save user + close modal
     const handleOtpSuccess = (userData) => {
         localStorage.setItem("user", JSON.stringify(userData));
         setUser(userData);
 
         if (onLoginSuccess) {
-            onLoginSuccess(userData); // ✅ tells LoginModal to close
+            onLoginSuccess(userData);
         }
     };
 
@@ -82,6 +73,26 @@ const RegisterForm = ({ onLoginSuccess }) => {
                         )}
 
                         <input
+                            type="text"
+                            name="fname"
+                            placeholder="First Name"
+                            className="login-input"
+                            required
+                            onChange={handleChange}
+                        />
+                        {fieldErrors.fname && <div style={errorStyle}>{fieldErrors.fname[0]}</div>}
+
+                        <input
+                            type="text"
+                            name="lname"
+                            placeholder="Last Name"
+                            className="login-input"
+                            required
+                            onChange={handleChange}
+                        />
+                        {fieldErrors.lname && <div style={errorStyle}>{fieldErrors.lname[0]}</div>}
+
+                        <input
                             type="email"
                             name="email"
                             placeholder="Email"
@@ -90,6 +101,16 @@ const RegisterForm = ({ onLoginSuccess }) => {
                             onChange={handleChange}
                         />
                         {fieldErrors.email && <div style={errorStyle}>{fieldErrors.email[0]}</div>}
+
+                        <input
+                            type="tel"
+                            name="phone_no"
+                            placeholder="Phone Number"
+                            className="login-input"
+                            required
+                            onChange={handleChange}
+                        />
+                        {fieldErrors.phone_no && <div style={errorStyle}>{fieldErrors.phone_no[0]}</div>}
 
                         <button type="submit" className="login-button">Register</button>
                     </form>

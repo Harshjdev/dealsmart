@@ -1,83 +1,36 @@
 import React, { useState, useEffect } from "react";
 import "./AddressModal.css";
-import { saveUserAddress } from "../../store/Services/AllApi"; // Adjust path if needed
-import { updateUserAddress } from "../../store/Services/AllApi";
+import { saveUserAddress, updateUserAddress } from "../../store/Services/AllApi";
 
 const AddressModal = ({ onClose, selectedAddress }) => {
     const [billingAddress, setBillingAddress] = useState({
         bill_fname: "", bill_lname: "", bill_phone: "", bill_email: "",
-        bill_company: "", bill_gst: "", bill_address1: "", bill_address2: "",
-        bill_landmark: "", bill_city: "", bill_pin: "", bill_state: "", bill_country: ""
+        bill_house_no: "", bill_building_name: "", bill_area: "",
+        bill_landmark: "", bill_city: "", bill_pin: "", bill_state: "",
+        bill_country: "", bill_address_type: "Normal"
     });
+
 
     const [shippingAddress, setShippingAddress] = useState({
         ship_fname: "", ship_lname: "", ship_phone: "", ship_email: "",
-        ship_company: "", ship_gst: "", ship_address1: "", ship_address2: "",
-        ship_landmark: "", ship_city: "", ship_pin: "", ship_state: "", ship_country: ""
+        ship_house_no: "", ship_building_name: "", ship_area: "",
+        ship_landmark: "", ship_city: "", ship_pin: "",
+        ship_state: "", ship_country: "", ship_address_type: "Normal",
+        ship_company: ""
     });
 
-    const [shippingSame, setShippingSame] = useState(false);
+
+
+    const [shippingSame, setShippingSame] = useState(true);
     const [selectState, setSelectState] = useState([]);
-    const [selectCity, setSelectCity] = useState([]);
-    const [selectedStateId, setSelectedStateId] = useState(null);
+    const [selectBillingCity, setSelectBillingCity] = useState([]);
+    const [selectShippingCity, setSelectShippingCity] = useState([]);
+    const [selectedBillingStateId, setSelectedBillingStateId] = useState(null);
+    const [selectedShippingStateId, setSelectedShippingStateId] = useState(null);
 
-
+    // Fetch states on mount
     useEffect(() => {
-        if (selectedAddress) {
-            const billing = selectedAddress.address?.billing_address || {};
-            const shipping = selectedAddress.address?.shipping_address || {};
-            const isShippingSame = selectedAddress.shipping_same_as_billing === true;
-            console.log("billing from selectedAddress:", billing);
-            setShippingSame(isShippingSame);
-            setBillingAddress({
-                bill_fname: billing.fname || "",
-                bill_lname: billing.lname || "",
-                bill_phone: billing.phone || "",
-                bill_email: billing.email || "",
-                bill_company: billing.company || "",
-                bill_gst: billing.gst || "",
-                bill_address1: billing.address1 || billing.address || "",
-                bill_address2: billing.address2 || "",
-                bill_landmark: billing.landmark || "",
-                bill_city: billing.city || "",
-                bill_pin: billing.pin || "",
-                bill_state: billing.state || "",
-                bill_country: billing.country || "",
-            });
-
-            const matchedState = selectState.find(
-                (s) => s.state === billing.state
-            );
-            if (matchedState) {
-                setSelectedStateId(matchedState.id);
-            }
-
-            if (!isShippingSame && shipping) {
-                setShippingAddress({
-                    ship_fname: shipping.fname || "",
-                    ship_lname: shipping.lname || "",
-                    ship_phone: shipping.phone || "",
-                    ship_email: shipping.email || "",
-                    ship_company: shipping.company || "",
-                    ship_gst: shipping.gst || "",
-                    ship_address1: shipping.address1 || shipping.address || "",
-                    ship_address2: shipping.address2 || "",
-                    ship_landmark: shipping.landmark || "",
-                    ship_city: shipping.city || "",
-                    ship_pin: shipping.pin || "",
-                    ship_state: shipping.state || "",
-                    ship_country: shipping.country || "",
-                });
-            }
-
-            setShippingSame(isShippingSame);
-        }
-    }, [selectedAddress, selectState]);
-
-
-
-    useEffect(() => {
-        fetch("https://cords.tranktechnologies.com/api/state-list")
+        fetch("https://backend.thedealsmart.ae/api/state-list")
             .then((res) => res.json())
             .then((data) => {
                 if (data.status && Array.isArray(data.data)) {
@@ -87,123 +40,290 @@ const AddressModal = ({ onClose, selectedAddress }) => {
             .catch((err) => console.error("State fetch error:", err));
     }, []);
 
+    // Populate address when selectedAddress changes
     useEffect(() => {
-        if (selectedStateId) {
-            fetch(`https://cords.tranktechnologies.com/api/cities-list?state_id=${selectedStateId}`)
-                .then((res) => res.json())
-                .then((data) => {
-                    if (data.status && Array.isArray(data.data)) {
-                        setSelectCity(data.data);
-                    }
-                })
-                .catch((err) => console.error("City fetch error:", err));
-        } else {
-            setSelectCity([]);
+        if (!selectedAddress) return;
+
+        let currentBillingAddress = {};
+        let currentShippingAddress = {};
+        let currentIsShippingSame = true;
+
+        // 🟢 Case 1: New flat structure (destination_address_*)
+        if (selectedAddress.destination_address_name) {
+            const [firstName, ...lastNameParts] = selectedAddress.destination_address_name.split(" ");
+            const lastName = lastNameParts.join(" ");
+
+            currentBillingAddress = {
+                bill_fname: firstName || "",
+                bill_lname: lastName || "",
+                bill_phone: selectedAddress.destination_address_mobile_number || "",
+                bill_email: selectedAddress.destination_address_email || "",
+                bill_house_no: selectedAddress.destination_address_house_no || "",
+                bill_building_name: selectedAddress.destination_address_building_name || "",
+                bill_area: selectedAddress.destination_address_area || "",
+                bill_landmark: selectedAddress.destination_address_landmark || "",
+                bill_city: selectedAddress.destination_address_city || "",
+                bill_pin: selectedAddress.destination_address_pin || "",
+                bill_state: selectedAddress.destination_address_state || "",
+                bill_country: selectedAddress.destination_address_country || "UAE",
+                bill_address_type: selectedAddress.destination_address_type || "Normal",
+            };
+
+            currentShippingAddress = { ...currentBillingAddress };
         }
-    }, [selectedStateId]);
+        // 🟢 Case 2: Old nested structure
+        else if (selectedAddress.address?.billing_address) {
+            const oldBilling = selectedAddress.address.billing_address || {};
+            const oldShipping = selectedAddress.address.shipping_address || {};
+            currentIsShippingSame = selectedAddress.shipping_same_as_billing === true;
+
+            currentBillingAddress = {
+                bill_fname: oldBilling.fname || "",
+                bill_lname: oldBilling.lname || "",
+                bill_phone: oldBilling.phone || "",
+                bill_email: oldBilling.email || "",
+                bill_house_no: oldBilling.house_no || "",
+                bill_building_name: oldBilling.building_name || "",
+                bill_area: oldBilling.area || "",
+                bill_landmark: oldBilling.landmark || "",
+                bill_city: oldBilling.city || "",
+                bill_pin: oldBilling.pin || "",
+                bill_state: oldBilling.state || "",
+                bill_country: oldBilling.country || "UAE",
+                bill_address_type: oldBilling.address_type || "Normal",
+            };
+
+            if (!currentIsShippingSame) {
+                currentShippingAddress = {
+                    ship_fname: oldShipping.fname || "",
+                    ship_lname: oldShipping.lname || "",
+                    ship_phone: oldShipping.phone || "",
+                    ship_email: oldShipping.email || "",
+                    ship_house_no: oldShipping.house_no || "",
+                    ship_building_name: oldShipping.building_name || "",
+                    ship_area: oldShipping.area || "",
+                    ship_landmark: oldShipping.landmark || "",
+                    ship_city: oldShipping.city || "",
+                    ship_pin: oldShipping.pin || "",
+                    ship_state: oldShipping.state || "",
+                    ship_country: oldShipping.country || "UAE",
+                    ship_address_type: oldShipping.address_type || "Normal",
+                    ship_company: oldShipping.company || "",
+                };
+            } else {
+                // If shipping same, copy billing
+                currentShippingAddress = {
+                    ...currentBillingAddress,
+                    ship_fname: currentBillingAddress.bill_fname,
+                    ship_lname: currentBillingAddress.bill_lname,
+                    ship_phone: currentBillingAddress.bill_phone,
+                    ship_email: currentBillingAddress.bill_email,
+                    ship_house_no: currentBillingAddress.bill_house_no,
+                    ship_building_name: currentBillingAddress.bill_building_name,
+                    ship_area: currentBillingAddress.bill_area,
+                    ship_landmark: currentBillingAddress.bill_landmark,
+                    ship_city: currentBillingAddress.bill_city,
+                    ship_pin: currentBillingAddress.bill_pin,
+                    ship_state: currentBillingAddress.bill_state,
+                    ship_country: currentBillingAddress.bill_country,
+                    ship_address_type: currentBillingAddress.bill_address_type,
+                    ship_company: "",
+                };
+            }
+        }
+
+        setShippingSame(currentIsShippingSame);
+        setBillingAddress(prev => ({ ...prev, ...currentBillingAddress }));
+        setShippingAddress(prev => ({ ...prev, ...currentShippingAddress }));
+
+        // Match state IDs for dropdowns
+        const matchedBillingState = selectState.find(s => s.state === currentBillingAddress.bill_state);
+        setSelectedBillingStateId(matchedBillingState ? matchedBillingState.id : null);
+
+        if (!currentIsShippingSame) {
+            const matchedShippingState = selectState.find(s => s.state === currentShippingAddress.ship_state);
+            setSelectedShippingStateId(matchedShippingState ? matchedShippingState.id : null);
+        } else {
+            setSelectedShippingStateId(matchedBillingState ? matchedBillingState.id : null);
+        }
+    }, [selectedAddress, selectState]);
 
 
+    // Fetch cities for billing
+    useEffect(() => {
+        if (selectedBillingStateId) {
+            fetch(`https://backend.thedealsmart.ae/api/cities-list?state_id=${selectedBillingStateId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status && Array.isArray(data.data)) setSelectBillingCity(data.data);
+                    else setSelectBillingCity([]); // Clear if no data or status false
+                })
+                .catch(err => {
+                    console.error("Billing City fetch error:", err);
+                    setSelectBillingCity([]); // Clear on error
+                });
+        } else {
+            setSelectBillingCity([]); // Clear if no state selected
+        }
+    }, [selectedBillingStateId]);
 
+    // Fetch cities for shipping if not same as billing
+    useEffect(() => {
+        if (selectedShippingStateId && !shippingSame) {
+            fetch(`https://backend.thedealsmart.ae/api/cities-list?state_id=${selectedShippingStateId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status && Array.isArray(data.data)) setSelectShippingCity(data.data);
+                    else setSelectShippingCity([]); // Clear if no data or status false
+                })
+                .catch(err => {
+                    console.error("Shipping City fetch error:", err);
+                    setSelectShippingCity([]); // Clear on error
+                });
+        } else {
+            setSelectShippingCity([]); // Clear if no state selected or shipping is same
+        }
+    }, [selectedShippingStateId, shippingSame]);
 
-
+    // Handle billing change
     const handleBillingChange = (e) => {
         const { name, value } = e.target;
 
         if (name === "bill_state") {
-            const selectedIndex = e.target.selectedIndex;
-            const stateId = e.target.options[selectedIndex].dataset.id;
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            const stateId = selectedOption ? selectedOption.dataset.id : null;
+            setSelectedBillingStateId(stateId);
+            setBillingAddress(prev => ({ ...prev, bill_state: value, bill_city: "" }));
 
-            setSelectedStateId(stateId);
-            setBillingAddress((prev) => ({
-                ...prev,
-                bill_state: value,
-                bill_city: "",
-            }));
+            if (shippingSame) {
+                setSelectedShippingStateId(stateId);
+                setShippingAddress(prev => ({ ...prev, ship_state: value, ship_city: "" }));
+            }
         } else {
-            setBillingAddress((prev) => ({
-                ...prev,
-                [name]: value,
-            }));
+            setBillingAddress(prev => ({ ...prev, [name]: value }));
+            if (shippingSame && name.startsWith("bill_")) {
+                const shipName = name.replace("bill_", "ship_");
+                setShippingAddress(prev => ({ ...prev, [shipName]: value }));
+            }
         }
     };
-
-
 
     const handleShippingChange = (e) => {
         const { name, value } = e.target;
-        setShippingAddress((prev) => ({ ...prev, [name]: value }));
-    };
 
-    const handleCheckboxChange = (e) => {
-        const checked = e.target.checked;
-        setShippingSame(checked);
-        if (checked) {
-            setShippingAddress({
-                ship_fname: billingAddress.bill_fname, ship_lname: billingAddress.bill_lname,
-                ship_phone: billingAddress.bill_phone, ship_email: billingAddress.bill_email,
-                ship_company: billingAddress.bill_company, ship_gst: billingAddress.bill_gst,
-                ship_address1: billingAddress.bill_address1, ship_address2: billingAddress.bill_address2,
-                ship_landmark: billingAddress.bill_landmark, ship_city: billingAddress.bill_city,
-                ship_pin: billingAddress.bill_pin, ship_state: billingAddress.bill_state, ship_country: billingAddress.bill_country,
-            });
+        if (name === "ship_state") {
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            const stateId = selectedOption ? selectedOption.dataset.id : null;
+            setSelectedShippingStateId(stateId);
+            setShippingAddress(prev => ({ ...prev, ship_state: value, ship_city: "" }));
         } else {
-            setShippingAddress({
-                ship_fname: "", ship_lname: "", ship_phone: "", ship_email: "",
-                ship_company: "", ship_gst: "", ship_address1: "", ship_address2: "",
-                ship_landmark: "", ship_city: "", ship_state: "", ship_country: "", ship_pin: "",
-            });
+            setShippingAddress(prev => ({ ...prev, [name]: value }));
         }
     };
+
+    const handleCheckboxChange = () => {
+        setShippingSame(prev => !prev);
+
+        if (!shippingSame) {
+            // Copy billing → shipping
+            setShippingAddress(prev => ({
+                ...prev,
+                ship_fname: billingAddress.bill_fname,
+                ship_lname: billingAddress.bill_lname,
+                ship_phone: billingAddress.bill_phone,
+                ship_email: billingAddress.bill_email,
+                ship_house_no: billingAddress.bill_house_no,
+                ship_building_name: billingAddress.bill_building_name,
+                ship_area: billingAddress.bill_area,
+                ship_landmark: billingAddress.bill_landmark,
+                ship_city: billingAddress.bill_city,
+                ship_pin: billingAddress.bill_pin,
+                ship_state: billingAddress.bill_state,
+                ship_country: billingAddress.bill_country,
+                ship_address_type: billingAddress.bill_address_type,
+            }));
+            setSelectedShippingStateId(selectedBillingStateId);
+        } else {
+            // Reset when user unchecks
+            setShippingAddress({
+                ship_fname: "", ship_lname: "", ship_phone: "", ship_email: "",
+                ship_house_no: "", ship_building_name: "", ship_area: "",
+                ship_landmark: "", ship_city: "", ship_pin: "",
+                ship_state: "", ship_country: "", ship_address_type: "Normal",
+                ship_company: ""
+            });
+            setSelectedShippingStateId(null);
+        }
+    };
+
+
+
+    const transformBillingToPayload = (billing) => ({
+        bill_destination_address_name: `${billing.bill_fname} ${billing.bill_lname}`.trim(),
+        bill_destination_address_mob_no_country_code: "971",
+        bill_destination_address_mobile_number: billing.bill_phone.replace(/^971/, ""), // remove country code if included
+        bill_destination_address_house_no: billing.bill_house_no,
+        bill_destination_address_building_name: billing.bill_building_name,
+        bill_destination_address_area: billing.bill_area,
+        bill_destination_address_landmark: billing.bill_landmark,
+        bill_destination_address_city: billing.bill_city,
+        bill_destination_address_type: billing.bill_address_type,
+    });
+
+    const transformShippingToPayload = (shipping) => ({
+        ship_destination_address_name: `${shipping.ship_fname} ${shipping.ship_lname}`.trim(),
+        ship_destination_address_mob_no_country_code: "971",
+        ship_destination_address_mobile_number: shipping.ship_phone.replace(/^971/, ""),
+        ship_destination_address_house_no: shipping.ship_house_no,
+        ship_destination_address_building_name: shipping.ship_building_name,
+        ship_destination_address_area: shipping.ship_area,
+        ship_destination_address_landmark: shipping.ship_landmark,
+        ship_destination_address_city: shipping.ship_city,
+        ship_destination_address_type: shipping.ship_address_type,
+    });
+
+
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         const user = JSON.parse(localStorage.getItem("user"));
-        if (!user || !user.user_id) {
-            alert("User not found in localStorage");
-            return;
-        }
+        if (!user || !user.id) return alert("User not found");
 
-        // Consolidate all form data into a single object
-        const addressFields = {
-            ...billingAddress,
+        let payload = {
+            user_id: user.id,
             shipping_same_as_billing: shippingSame,
-            ...(shippingSame ? {} : shippingAddress),
         };
 
+        if (shippingSame) {
+            payload = { ...payload, ...transformBillingToPayload(billingAddress) };
+        } else {
+            payload = {
+                ...payload,
+                billing_address: transformBillingToPayload(billingAddress),
+                shipping_address: transformShippingToPayload(shippingAddress),
+            };
+        }
+
         try {
-            if (selectedAddress) {
-
-                const updatePayload = {
-                    user_id: user.user_id,
-                    address_id: selectedAddress.id,
-                    ...addressFields,
-                };
-
-
-                const response = await updateUserAddress(updatePayload);
-                console.log("Address updated:", response);
-                alert("Address updated successfully!");
-
+            let response;
+            if (selectedAddress?.id) {
+                payload.address_id = selectedAddress.id;
+                response = await updateUserAddress(payload);
             } else {
-
-                const savePayload = {
-                    user_id: user.user_id,
-                    ...addressFields,
-                };
-
-                const response = await saveUserAddress(savePayload);
-                console.log("Address saved:", response);
-                alert("Address saved successfully!");
+                response = await saveUserAddress(payload);
             }
 
+            console.log("Address operation successful:", response);
+            alert(selectedAddress?.id ? "Address updated" : "Address saved");
             onClose();
-        } catch (error) {
-            console.error("Failed to submit address:", error);
-
-            alert(`Failed to save address: ${error.message || 'Unknown error'}`);
+        } catch (err) {
+            console.error("Failed to save address:", err);
+            alert("Failed to save address. Please try again.");
         }
     };
+
+
+    console.log(shippingSame, "shippp");
 
     return (
         <div className="modal-overlay">
@@ -219,6 +339,7 @@ const AddressModal = ({ onClose, selectedAddress }) => {
                         <div className="form-group">
                             <label>First Name <span className="required">*</span></label>
                             <input
+                                type="text"
                                 name="bill_fname"
                                 value={billingAddress.bill_fname}
                                 onChange={handleBillingChange}
@@ -228,6 +349,7 @@ const AddressModal = ({ onClose, selectedAddress }) => {
                         <div className="form-group">
                             <label>Last Name <span className="required">*</span></label>
                             <input
+                                type="text"
                                 name="bill_lname"
                                 value={billingAddress.bill_lname}
                                 onChange={handleBillingChange}
@@ -258,58 +380,64 @@ const AddressModal = ({ onClose, selectedAddress }) => {
                             />
                         </div>
                     </div>
-
                     <div className="form-row">
                         <div className="form-group">
-                            <label>Company</label>
+                            <label>House / Flat No. <span className="required">*</span></label>
                             <input
                                 type="text"
-                                name="bill_company"
-                                value={billingAddress.bill_company}
-                                onChange={handleBillingChange}
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label>GST</label>
-                            <input
-                                type="text"
-                                name="bill_gst"
-                                value={billingAddress.bill_gst}
-                                onChange={handleBillingChange}
-                            />
-                        </div>
-                    </div>
-
-                    <div className="form-row">
-                        <div className="form-group">
-                            <label>Address Line 1 <span className="required">*</span></label>
-                            <input
-                                type="text"
-                                name="bill_address1"
-                                value={billingAddress.bill_address1}
+                                name="bill_house_no"
+                                value={billingAddress.bill_house_no}
                                 onChange={handleBillingChange}
                                 required
                             />
                         </div>
                         <div className="form-group">
-                            <label>Address Line 2</label>
+                            <label>Building Name</label>
                             <input
                                 type="text"
-                                name="bill_address2"
-                                value={billingAddress.bill_address2}
+                                name="bill_building_name"
+                                value={billingAddress.bill_building_name}
                                 onChange={handleBillingChange}
                             />
                         </div>
                     </div>
-                    <div className="form-group">
-                        <label>Landmark</label>
-                        <input
-                            type="text"
-                            name="bill_landmark"
-                            value={billingAddress.bill_landmark}
-                            onChange={handleBillingChange}
-                        />
+
+                    <div className="form-row">
+                        <div className="form-group">
+                            <label>Area</label>
+                            <input
+                                type="text"
+                                name="bill_area"
+                                value={billingAddress.bill_area}
+                                onChange={handleBillingChange}
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>Landmark</label>
+                            <input
+                                type="text"
+                                name="bill_landmark"
+                                value={billingAddress.bill_landmark}
+                                onChange={handleBillingChange}
+                            />
+                        </div>
                     </div>
+                    <div className="form-row">
+                        <div className="form-group">
+                            <label>Address Type</label>
+                            <select
+                                name="bill_address_type"
+                                value={billingAddress.bill_address_type}
+                                onChange={handleBillingChange}
+                            >
+                                <option value="Home">Home</option>
+                                <option value="Work">Work</option>
+                                <option value="Normal">Normal</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div className="form-row">
 
                         <div className="form-group">
@@ -344,7 +472,7 @@ const AddressModal = ({ onClose, selectedAddress }) => {
                                 className="selectstate"
                             >
                                 <option value="">Select City</option>
-                                {selectCity.map((city) => (
+                                {selectBillingCity.map((city) => ( // Use selectBillingCity here
                                     <option key={city.id} value={city.city}>
                                         {city.city}
                                     </option>
@@ -436,22 +564,24 @@ const AddressModal = ({ onClose, selectedAddress }) => {
                                 </div>
                             </div>
 
+
+
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Company</label>
+                                    <label>House / Flat No.</label>
                                     <input
                                         type="text"
-                                        name="ship_company"
-                                        value={shippingAddress.ship_company}
+                                        name="ship_house_no"
+                                        value={shippingAddress.ship_house_no}
                                         onChange={handleShippingChange}
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label>GST</label>
+                                    <label>Building Name</label>
                                     <input
                                         type="text"
-                                        name="ship_gst"
-                                        value={shippingAddress.ship_gst}
+                                        name="ship_building_name"
+                                        value={shippingAddress.ship_building_name}
                                         onChange={handleShippingChange}
                                     />
                                 </div>
@@ -459,39 +589,31 @@ const AddressModal = ({ onClose, selectedAddress }) => {
 
                             <div className="form-row">
                                 <div className="form-group">
-                                    <label>Address Line 1</label>
+                                    <label>Area</label>
                                     <input
                                         type="text"
-                                        name="ship_address1"
-                                        value={shippingAddress.ship_address1}
+                                        name="ship_area"
+                                        value={shippingAddress.ship_area}
                                         onChange={handleShippingChange}
                                     />
                                 </div>
                                 <div className="form-group">
-                                    <label>Address Line 2</label>
+                                    <label>Landmark</label>
                                     <input
                                         type="text"
-                                        name="ship_address2"
-                                        value={shippingAddress.ship_address2}
+                                        name="ship_landmark"
+                                        value={shippingAddress.ship_landmark}
                                         onChange={handleShippingChange}
                                     />
                                 </div>
                             </div>
-                            <div className="form-group">
-                                <label>Landmark</label>
-                                <input
-                                    type="text"
-                                    name="bill_landmark"
-                                    value={billingAddress.bill_landmark}
-                                    onChange={handleBillingChange}
-                                />
-                            </div>
+
                             <div className="form-row">
 
                                 <div className="form-group">
                                     <label>State <span className="required">*</span></label>
                                     <select
-                                        name="bill_state"
+                                        name="ship_state"
                                         value={shippingAddress.ship_state}
                                         onChange={handleShippingChange}
                                         required
@@ -513,14 +635,14 @@ const AddressModal = ({ onClose, selectedAddress }) => {
                                 <div className="form-group">
                                     <label>City <span className="required">*</span></label>
                                     <select
-                                        name="bill_city"
+                                        name="ship_city"
                                         value={shippingAddress.ship_city}
                                         onChange={handleShippingChange}
                                         required
                                         className="selectstate"
                                     >
                                         <option value="">Select City</option>
-                                        {selectCity.map((city) => (
+                                        {selectShippingCity.map((city) => ( // Use selectShippingCity here
                                             <option key={city.id} value={city.city}>
                                                 {city.city}
                                             </option>
